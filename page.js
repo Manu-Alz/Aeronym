@@ -8,6 +8,13 @@ const film = $('film'), scr = $('screen'), inn = $('screen-in'), form = $('f'), 
 const asks = new Set(), one = () => root.classList.toggle('one', asks.size > 0), watch = new IntersectionObserver(E => { E.forEach(e => e.isIntersecting ? asks.add(e.target) : asks.delete(e.target)); one(); }); [document.querySelector('.brand .cta'), ...(flat ? [form] : [])].forEach(b => watch.observe(b));
 const cl = v => Math.max(0, Math.min(1, v)), mix = (a, b, t) => a + (b - a) * t, ramp = (v, a, b) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); }; let V = 1, W = 1, S = 1, F = [0, 0, 1, 1], off = 1;
 // off: scroll en el que asoma la sección siguiente
+/* El film propio: corre solo y sin sonido mientras está a la vista (los navegadores no permiten otra cosa). Al tocarlo vuelve a empezar con sonido y controles; al terminar o al irse, sigue mudo. Con movimiento reducido o ahorro de datos, espera el toque */
+const own = $('own'), watchIt = $('watch'), auto = !still && !navigator.connection?.saveData; let near = false, shown = flat, loud = false;
+const full = () => document.fullscreenElement === own || own.webkitDisplayingFullscreen, setLoud = on => { loud = on; own.muted = !on; own.loop = !on; own.controls = on; own.tabIndex = on ? 0 : -1; scr.classList.toggle('playing', on); };
+const roll = () => { if (full()) return; const on = near && shown; if (!on) { own.pause(); if (loud) setLoud(false); } else if (!loud && auto && own.paused) own.play().catch(() => {}); };
+watchIt.onclick = () => { setLoud(true); own.currentTime = 0; own.play().catch(() => { setLoud(false); roll(); }); own.focus({ preventScroll: true }); };
+own.onended = () => { const f = document.activeElement === own; setLoud(false); if (auto) { own.currentTime = 0; roll(); } else own.load(); if (f) watchIt.focus({ preventScroll: true }); };
+new IntersectionObserver(([e]) => { near = e.isIntersecting; roll(); }, { threshold: .25 }).observe(flat ? scr : film.firstElementChild);
 const size = () => { if (flat) return; W = root.clientWidth; V = film.firstElementChild.offsetHeight; S = Math.round(V * (W < 760 ? .6 : .75)); const w = Math.min(1320, W - 2 * Math.max(20, Math.min(56, W * .04)), (V - 76 - 44) * 16 / 9), h = w * 9 / 16, top = 76 + (V - 76 - h) / 2, tail = V - top - h, gap = Math.max(72, Math.min(110, V * .12));
   F = [(W - w) / 2, top, w, h]; film.style.setProperty('--run', S + 'px'); off = Math.max(S + gap - tail, S * .8); film.style.marginBottom = off - S + 'px'; morph(); };
 function morph(e_, at_) {
@@ -15,14 +22,12 @@ function morph(e_, at_) {
   words.style.opacity = p ? text : ''; words.style.transform = p ? `translateY(${-(1 - text) * 48}px)` : ''; words.style.visibility = text ? '' : 'hidden'; parts.forEach(c => c.style.opacity = p ? box : ''); form.style.visibility = grown ? 'hidden' : '';
   scr.style.visibility = grown ? 'visible' : ''; scr.style.pointerEvents = p > .9 ? 'auto' : 'none';
   if (grown) { const f = form.getBoundingClientRect(), o = p < 1 ? 0 : film.firstElementChild.getBoundingClientRect().top, A = [f.left, f.top - o, f.width, f.height], [x, t, w, h] = p < 1 ? A.map((v, k) => mix(v, F[k], e)) : F; scr.style.transform = `translate(${x}px,${t}px)`; scr.style.width = w + 'px'; scr.style.height = h + 'px'; }
+  if (at_ === undefined) { if (auto && p > .02 && own.preload === 'none') own.preload = 'auto'; if (shown !== p > .3) { shown = p > .3; roll(); } }
   const seen = ramp(p, .3, .7); inn.style.opacity = seen; scr.style.backdropFilter = scr.style.webkitBackdropFilter = seen === 1 ? 'none' : '';
   const lit = 1 - ramp(y, off - V * .3, off); window.heroSink = ramp(y, S * .4, off) * .6; window.heroCovered = !lit; root.style.setProperty('--lit', lit); root.classList.toggle('past', y > S + 8); if (asks.has(form) === grown) { grown ? asks.delete(form) : asks.add(form); one(); }
 }
 if (flat) { const over = () => root.classList.toggle('past', scrollY > 40); addEventListener('scroll', over, { passive: true }); over(); }
 else { addEventListener('scroll', morph, { passive: true }); addEventListener('resize', size); document.fonts.ready.then(size); size(); }
-/* El film propio arranca al tocarlo, con sonido; se pausa al irse de la vista y al terminar vuelve a su portada */
-const own = $('own'), watchIt = $('watch'), playing = on => { scr.classList.toggle('playing', on); own.controls = on; own.tabIndex = on ? 0 : -1; };
-watchIt.onclick = () => { playing(true); own.play().catch(() => playing(false)); own.focus({ preventScroll: true }); }; own.onended = () => { const f = document.activeElement === own; playing(false); own.load(); if (f) watchIt.focus({ preventScroll: true }); }; new IntersectionObserver(([e]) => e.isIntersecting || own.pause(), { threshold: .25 }).observe(scr);
 
 /* Corre solo el video principal de cada sección, y solo a la vista; los demás, al pasar el mouse o con el foco */
 const run = new IntersectionObserver(E => E.forEach(({ target: v, isIntersecting: on }) => { v.on = on && !still; v.on ? v.play().catch(() => {}) : v.pause(); }), { threshold: .35 }); all('.films li:first-child video, #ev').forEach(v => run.observe(v));

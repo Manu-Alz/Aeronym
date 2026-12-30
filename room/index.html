@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Example launch room: Aeronym</title><meta name="description" content="Where Aeronym clients review their film, leave notes and collect their files."><meta name="robots" content="noindex"><meta name="theme-color" content="#000000">
+<title>Example launch room: Aeronym</title><meta name="description" content="Where Aeronym clients review their storyboard and film, leave notes and collect their files."><meta name="robots" content="noindex"><meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-80 -125 520 520'%3E%3Crect x='-80' y='-125' width='520' height='520' rx='110'/%3E%3Cpath fill='%23f4f5f7' d='M111 0H238V132H360V270H236V135H173L92 270H0V184Z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=swap">
@@ -8,6 +8,29 @@
 </head><body>
 <header class="bar"><a class="logo" href="../" aria-label="Aeronym, back to the site"><svg data-lockup></svg></a><p>Example room. What you do here stays on this device.</p></header>
 <main>
+  <nav class="stages" aria-label="Example stages"><a href="#storyboard">Storyboard</a><a href="#film">Film review</a></nav>
+
+  <div class="stage" id="storyboard">
+  <div class="head"><div><h1>Aeronym</h1><p>Our own launch film</p></div><p class="turn" id="b-turn" role="status"></p></div>
+
+  <section aria-label="Schedule"><ol class="plan" id="b-plan"></ol><p class="fine" id="b-fine"></p></section>
+
+  <section class="review" aria-label="Storyboard review">
+    <div class="player" id="b-player">
+      <img class="still" id="b-img" width="1600" height="900" alt=""><video id="b-film" src="../films/aeronym.mp4" controls playsinline preload="none" tabindex="0" aria-label="The finished Aeronym film" hidden></video>
+      <div class="shot"><div><h2 id="b-title"></h2><p id="b-what"></p><p id="b-sound"></p></div><span id="b-count" aria-live="polite"></span><div class="step"><button type="button" id="b-prev" aria-label="Previous shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button type="button" id="b-next" aria-label="Next shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div></div>
+      <ol class="shots" id="b-shots" aria-label="All shots"></ol>
+    </div>
+    <div class="notes"><div class="notes-top"><h2>Comments</h2><span>Version 2</span></div>
+      <ul class="list by-shot" id="b-list"></ul>
+      <form class="nf" id="b-nf"><label for="b-n" id="b-nl"></label><div><input id="b-n" maxlength="140" placeholder="What should change here?" autocomplete="off"><button type="submit">Add</button></div></form>
+      <button class="skip" type="button" id="b-watch" hidden>Skip ahead: watch the film</button>
+      <button class="ok" type="button" id="b-ok"></button>
+    </div>
+  </section>
+  </div>
+
+  <div class="stage" id="film" hidden>
   <div class="head"><div><h1>Eventos PDE</h1><p>Campaign: film, website and ads</p></div><p class="turn" id="turn" role="status"></p></div>
 
   <section aria-label="Schedule"><ol class="plan" id="plan"></ol><p class="fine" id="fine"></p></section>
@@ -20,8 +43,8 @@
         <span id="t">0:00 / 0:13</span></div>
     </div>
     <div class="notes"><div class="notes-top"><h2>Notes</h2><span>Version 2</span></div>
-      <ul id="list"></ul>
-      <form id="nf"><label for="n" id="nl">Note at 0:00</label><div><input id="n" maxlength="140" placeholder="What should change here?" autocomplete="off"><button type="submit">Add</button></div></form>
+      <ul class="list" id="list"></ul>
+      <form class="nf" id="nf"><label for="n" id="nl">Note at 0:00</label><div><input id="n" maxlength="140" placeholder="What should change here?" autocomplete="off"><button type="submit">Add</button></div></form>
       <button class="ok" type="button" id="ok">Approve this film</button>
     </div>
   </section>
@@ -34,6 +57,7 @@
       <li><div class="pic"><img src="../films/ad-portrait.webp" alt=""></div><h3>Portrait ad</h3><p>4:5, for Instagram</p><a data-get href="../films/ad-portrait.mp4" download="eventos-pde-portrait.mp4">Download</a></li>
       <li><div class="pic qr"><img src="../img/eventos-pde-qr.svg" alt="QR code that opens the Eventos PDE website"></div><h3>Website</h3><p>Scan to see it on your phone</p><a href="https://manu-alz.github.io/eventos-pde/" target="_blank" rel="noopener">Open website</a></li>
     </ul></section>
+  </div>
 </main>
-<script src="../shared/logo.js"></script><script src="room.js"></script>
+<script src="../shared/logo.js"></script><script src="room.js"></script><script src="board.js"></script>
 </body></html>

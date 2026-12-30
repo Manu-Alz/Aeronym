@@ -14,11 +14,13 @@ function tick() {
 }
 const jump = t => { v.pause(); v.currentTime = t; };
 
+const schedule = (ol, at) => ol.replaceChildren(...PLAN.map(([a, b], i) => { const li = el('li', '', i < at ? 'done' : i === at ? 'now' : ''); if (i === at) li.setAttribute('aria-current', 'step'); li.append(el('b', a), el('span', b)); return li; }));
+
 function draw() {
   const open = s.notes.filter(n => !n.done).length, at = s.ok ? 4 : 3;
-  document.body.classList.toggle('approved', s.ok);
+  $('film').classList.toggle('approved', s.ok);
   $('turn').textContent = s.ok ? 'Film approved. Your files are ready.' : open ? `${open} ${open > 1 ? 'notes' : 'note'} for us to work on.` : 'Your turn: review the film.';
-  $('plan').replaceChildren(...PLAN.map(([a, b], i) => { const li = el('li', '', i < at ? 'done' : i === at ? 'now' : ''); if (i === at) li.setAttribute('aria-current', 'step'); li.append(el('b', a), el('span', b)); return li; }));
+  schedule($('plan'), at);
   $('fine').textContent = s.ok ? 'On schedule. Launch is on day 14.' : 'Two days are set aside for your feedback. Each extra day moves the launch by one day.';
   const list = [...s.notes].sort((a, b) => a.t - b.t);
   $('list').replaceChildren(...list.map(n => {

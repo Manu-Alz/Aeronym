@@ -8,39 +8,35 @@
 </head><body>
 <header class="bar"><a class="logo" href="../" aria-label="Aeronym, back to the site"><svg data-lockup></svg></a><p>Example room. What you do here stays on this device.</p></header>
 <main>
-  <nav class="stages" aria-label="Example stages"><a href="#storyboard">Storyboard</a><a href="#film">Film review</a></nav>
+  <div class="head"><div><h1>Aeronym</h1><p>Launch film, 19 seconds</p></div><p class="turn" id="turn" role="status"></p></div>
+
+  <section aria-label="Schedule"><ol class="plan" id="plan"></ol><p class="fine" id="fine"></p></section>
+
+  <nav class="stages" aria-label="Steps to review"><a href="#storyboard">Storyboard</a><div class="gate" id="gate"><a href="#film" aria-describedby="tip-text">Film</a><div class="tip" id="tip" hidden><p id="tip-text"><b>The film is not open yet.</b> Look through the 16 shots and approve the storyboard. Then the animated film opens here.</p><button type="button" id="tip-go">Show me where to approve</button></div></div><span id="lock">Opens after approval</span></nav>
 
   <div class="stage" id="storyboard">
-  <div class="head"><div><h1>Aeronym</h1><p>Our own launch film</p></div><p class="turn" id="b-turn" role="status"></p></div>
-
-  <section aria-label="Schedule"><ol class="plan" id="b-plan"></ol><p class="fine" id="b-fine"></p></section>
-
   <section class="review" aria-label="Storyboard review">
     <div class="player" id="b-player">
-      <img class="still" id="b-img" width="1600" height="900" alt=""><video id="b-film" src="../films/aeronym.mp4" controls playsinline preload="none" tabindex="0" aria-label="The finished Aeronym film" hidden></video>
+      <img class="still" id="b-img" width="1600" height="900" alt="">
       <div class="shot"><div><h2 id="b-title"></h2><p id="b-what"></p><p id="b-sound"></p></div><span id="b-count" aria-live="polite"></span><div class="step"><button type="button" id="b-prev" aria-label="Previous shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button type="button" id="b-next" aria-label="Next shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div></div>
       <ol class="shots" id="b-shots" aria-label="All shots"></ol>
     </div>
     <div class="notes"><div class="notes-top"><h2>Comments</h2><span>Version 2</span></div>
       <ul class="list by-shot" id="b-list"></ul>
       <form class="nf" id="b-nf"><label for="b-n" id="b-nl"></label><div><input id="b-n" maxlength="140" placeholder="What should change here?" autocomplete="off"><button type="submit">Add</button></div></form>
-      <button class="skip" type="button" id="b-watch" hidden>Skip ahead: watch the film</button>
+      <button class="skip" type="button" id="b-watch" hidden>Skip to day 10: see the film</button>
       <button class="ok" type="button" id="b-ok"></button>
     </div>
   </section>
   </div>
 
   <div class="stage" id="film" hidden>
-  <div class="head"><div><h1>Eventos PDE</h1><p>Campaign: film, website and ads</p></div><p class="turn" id="turn" role="status"></p></div>
-
-  <section aria-label="Schedule"><ol class="plan" id="plan"></ol><p class="fine" id="fine"></p></section>
-
   <section class="review" aria-label="Film review">
     <div class="player">
-      <video id="v" src="../films/eventos-pde.mp4" poster="../films/eventos-pde.webp" playsinline preload="metadata" aria-label="Eventos PDE launch film, version 2"></video>
+      <video id="v" src="../films/aeronym.mp4" poster="../films/aeronym.webp" playsinline preload="metadata" aria-label="Aeronym launch film, version 2"></video>
       <div class="ctl"><button type="button" id="pp" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4 2.5v11l9-5.5z"/><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button>
-        <div class="seek"><input id="s" type="range" min="0" max="13.2" step="0.05" value="0" aria-label="Position in the film"><div id="pins"></div></div>
-        <span id="t">0:00 / 0:13</span></div>
+        <div class="seek"><input id="s" type="range" min="0" max="19.2" step="0.05" value="0" aria-label="Position in the film"><div id="pins"></div></div>
+        <span id="t">0:00 / 0:19</span></div>
     </div>
     <div class="notes"><div class="notes-top"><h2>Notes</h2><span>Version 2</span></div>
       <ul class="list" id="list"></ul>
@@ -51,11 +47,9 @@
 
   <section aria-labelledby="fh"><div class="files-top"><h2 id="fh">Files</h2><p id="fp"></p></div>
     <ul class="files">
-      <li><div class="pic"><img src="../films/eventos-pde.webp" alt=""></div><h3>Film</h3><p>16:9, with sound</p><a data-get href="../films/eventos-pde.mp4" download="eventos-pde-film.mp4">Download</a></li>
-      <li><div class="pic"><img src="../films/ad-vertical.webp" alt=""></div><h3>Vertical ad</h3><p>9:16, for Reels and TikTok</p><a data-get href="../films/ad-vertical.mp4" download="eventos-pde-vertical.mp4">Download</a></li>
-      <li><div class="pic"><img src="../films/ad-square.webp" alt=""></div><h3>Square ad</h3><p>1:1, for feeds</p><a data-get href="../films/ad-square.mp4" download="eventos-pde-square.mp4">Download</a></li>
-      <li><div class="pic"><img src="../films/ad-portrait.webp" alt=""></div><h3>Portrait ad</h3><p>4:5, for Instagram</p><a data-get href="../films/ad-portrait.mp4" download="eventos-pde-portrait.mp4">Download</a></li>
-      <li><div class="pic qr"><img src="../img/eventos-pde-qr.svg" alt="QR code that opens the Eventos PDE website"></div><h3>Website</h3><p>Scan to see it on your phone</p><a href="https://manu-alz.github.io/eventos-pde/" target="_blank" rel="noopener">Open website</a></li>
+      <li><div class="pic"><img src="../img/board/16.webp" alt=""></div><h3>Film</h3><p>16:9, 1080p, with sound</p><a data-get href="../films/aeronym.mp4" download="aeronym-film.mp4">Download</a></li>
+      <li><div class="pic"><img src="../img/aeronym-cover.jpg" alt=""></div><h3>Cover image</h3><p>For the video thumbnail</p><a data-get href="../img/aeronym-cover.jpg" download="aeronym-cover.jpg">Download</a></li>
+      <li class="phone"><div class="pic qr"><img src="../img/aeronym-film-qr.svg" alt="QR code that opens the film"></div><h3>On your phone</h3><p>Scan to play the film</p><a href="../films/aeronym.mp4" target="_blank" rel="noopener">Open film</a></li>
     </ul></section>
   </div>
 </main>

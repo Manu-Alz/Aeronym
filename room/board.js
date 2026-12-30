@@ -18,25 +18,26 @@ const KEY = 'aeronym-board', SHOTS = [
   ['for your whole launch.', 'The fire of a lift-off.', 'The last push before the end.'],
   ['Aeronym. Book a call.', 'The logo lands and the invitation types itself.', 'A final hit, held.']];
 const START = [{ n: 2, text: 'Show more screens, and change them faster.', done: true }, { n: 5, text: 'Go closer. The eye should fill the frame.', done: true }];
+const tabs = [...document.querySelectorAll('.stages a')], film = tabs[1], gate = $('gate'), tip = $('tip'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let pinned = false;
 let b = { notes: START, ok: false }, at = 0;
 try { const k = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(k?.notes)) b = k; } catch {}
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(b)); } catch {} };
-const file = (i, s = '') => `../img/board/${String(i + 1).padStart(2, '0')}${s}.webp`, big = $('b-img'), reel = $('b-film');
+const file = (i, s = '') => `../img/board/${String(i + 1).padStart(2, '0')}${s}.webp`, big = $('b-img');
 
 const thumbs = SHOTS.map(([h], i) => { const li = el('li'), t = el('button'), im = el('img'); t.type = 'button'; t.setAttribute('aria-label', `Shot ${i + 1}: ${h}`); im.src = file(i, '-s'); im.alt = ''; im.width = 320; im.height = 180; t.append(im, el('span', String(i + 1))); t.onclick = () => go(i); li.append(t); return li; });
 $('b-shots').append(...thumbs);
 
 function go(i) {
   at = (i + SHOTS.length) % SHOTS.length; const [h, d, m] = SHOTS[at];
-  reel.pause(); reel.hidden = true; big.hidden = false; big.src = file(at); big.alt = `Shot ${at + 1}: ${d}`;
+  big.src = file(at); big.alt = `Shot ${at + 1}: ${d}`;
   $('b-title').textContent = h; $('b-count').textContent = `Shot ${at + 1} of ${SHOTS.length}`; $('b-what').textContent = d; $('b-sound').textContent = 'Sound: ' + m; $('b-nl').textContent = 'Comment on shot ' + (at + 1);
   thumbs.forEach((li, k) => k === at ? li.firstChild.setAttribute('aria-current', 'true') : li.firstChild.removeAttribute('aria-current'));
   new Image().src = file((at + 1) % SHOTS.length);
 }
 function paint() {
   const open = b.notes.filter(n => !n.done).length; $('storyboard').classList.toggle('approved', b.ok);
-  $('b-turn').textContent = b.ok ? 'Storyboard approved. We start animating.' : open ? `${open} ${open > 1 ? 'comments' : 'comment'} for us to work on.` : 'Your turn: review the storyboard.';
-  schedule($('b-plan'), b.ok ? 2 : 1); $('b-fine').textContent = b.ok ? 'The film is next. You will review it on days 10 to 11.' : 'Comment on any shot. We only start animating once you approve.';
+  board = { ok: b.ok, seen: !!b.seen, open }; head();
+  film.setAttribute('aria-disabled', !b.ok); $('lock').hidden = b.ok; if (b.ok) tell(false); b.ok ? film.removeAttribute('aria-describedby') : film.setAttribute('aria-describedby', 'tip-text');
   const list = [...b.notes].sort((x, y) => x.n - y.n);
   $('b-list').replaceChildren(...list.map(n => {
     const li = el('li', '', n.done ? 'done' : ''), t = el('button'); t.type = 'button'; t.append(el('time', 'Shot ' + (n.n + 1)), el('span', n.text), el('small', n.done ? 'Done in version 2' : 'Sent to the team')); t.onclick = () => { go(n.n); big.scrollIntoView({ block: 'nearest' }); }; li.append(t);
@@ -44,17 +45,25 @@ function paint() {
     return li;
   }));
   thumbs.forEach((li, i) => { const mine = b.notes.filter(n => n.n === i); li.className = mine.some(n => !n.done) ? 'open' : ''; const t = li.firstChild; t.setAttribute('aria-label', `Shot ${i + 1}: ${SHOTS[i][0]}` + (mine.length ? `, ${mine.length} ${mine.length > 1 ? 'comments' : 'comment'}` : '')); });
-  $('b-watch').hidden = !b.ok; $('b-ok').textContent = b.ok ? 'Undo approval' : 'Approve the storyboard';
+  $('b-watch').hidden = !b.ok; $('b-watch').textContent = b.seen ? 'Go to the film' : 'Skip to day 10: see the film'; $('b-ok').textContent = b.ok ? 'Undo approval' : 'Approve the storyboard';
 }
 $('b-prev').onclick = () => go(at - 1); $('b-next').onclick = () => go(at + 1);
-$('b-player').addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d || e.target === reel) return; e.preventDefault(); const f = e.target.closest('#b-shots'); go(at + d); if (f) thumbs[at].firstChild.focus(); });
+$('b-player').addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const f = e.target.closest('#b-shots'); go(at + d); if (f) thumbs[at].firstChild.focus(); });
 $('b-nf').onsubmit = e => { e.preventDefault(); const text = $('b-n').value.trim(); if (!text) return $('b-n').focus(); b.notes = [...b.notes, { n: at, text, done: false }]; $('b-n').value = ''; keep(); paint(); };
-$('b-ok').onclick = () => { b.ok = !b.ok; keep(); paint(); if (!b.ok) go(at); };
-$('b-watch').onclick = () => { big.hidden = true; reel.hidden = false; $('b-title').textContent = 'The finished film'; $('b-count').textContent = '19 seconds'; $('b-what').textContent = 'The same 16 shots, animated.'; $('b-sound').textContent = 'Pick any shot to compare it with its frame.'; thumbs.forEach(li => li.firstChild.removeAttribute('aria-current')); reel.currentTime = 0; reel.play().catch(() => {}); reel.scrollIntoView({ block: 'nearest' }); reel.focus({ preventScroll: true }); };
-paint(); go(0);
+$('b-ok').onclick = () => { b.ok = !b.ok; if (!b.ok) { b.seen = false; s.ok = false; save(); draw(); } keep(); paint(); };
+$('b-watch').onclick = () => { visit('film'); $('v').scrollIntoView({ block: 'center' }); $('pp').focus({ preventScroll: true }); };
 
-/* Dos ejemplos en la misma sala, cada uno en su etapa */
-const tabs = [...document.querySelectorAll('.stages a')], show = id => { for (const a of tabs) { const on = a.hash === '#' + id; $(a.hash.slice(1)).hidden = !on; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); } if (id === 'film') { reel.pause(); draw(); } else v.pause(); };
-tabs.forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(null, '', a.hash); show(a.hash.slice(1)); });
-const pick = () => show(location.hash === '#film' ? 'film' : 'storyboard'); addEventListener('hashchange', pick); pick();
+/* Film bloqueado: un cartel explica por qué, al pasar el mouse, con el foco o al tocar */
+function tell(on) { tip.hidden = !on || b.ok; if (!tip.hidden) tip.style.setProperty('--x', film.offsetLeft + film.offsetWidth / 2 + 'px'); if (tip.hidden) pinned = false; }
+gate.onpointerenter = e => { if (e.pointerType === 'mouse') tell(true); }; gate.onpointerleave = e => { if (e.pointerType === 'mouse' && !pinned && !gate.matches(':focus-within')) tell(false); };
+gate.addEventListener('focusin', () => tell(true)); gate.addEventListener('focusout', e => { if (!gate.contains(e.relatedTarget)) tell(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape') tell(false); }); addEventListener('pointerdown', e => { if (!gate.contains(e.target)) tell(false); });
+$('tip-go').onclick = () => { const k = $('b-ok'); k.focus({ preventScroll: true }); tell(false); k.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); k.classList.remove('here'); void k.offsetWidth; k.classList.add('here'); };
+$('b-ok').addEventListener('animationend', () => $('b-ok').classList.remove('here'));
+
+/* Los dos pasos del mismo proyecto: el film se abre al aprobar el storyboard */
+const show = id => { if (id === 'film' && !b.ok) id = 'storyboard'; for (const a of tabs) { const on = a.hash === '#' + id; $(a.hash.slice(1)).hidden = !on; on ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); } if (id === 'film') { if (!b.seen) { b.seen = true; keep(); paint(); } draw(); } else v.pause(); return id; };
+const visit = id => history.replaceState(null, '', '#' + show(id));
+tabs.forEach(a => a.onclick = e => { e.preventDefault(); if (a === film && !b.ok) { pinned = true; return tell(true); } visit(a.hash.slice(1)); });
+paint(); go(0); const pick = () => show(location.hash === '#film' || (!location.hash && b.seen) ? 'film' : 'storyboard'); addEventListener('hashchange', pick); pick();
 })();

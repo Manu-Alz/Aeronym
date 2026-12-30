@@ -1,11 +1,11 @@
 /* Ejemplo de sala. Todo se guarda solo en este navegador: para clientes reales hace falta guardarlo en un servidor */
-const $ = id => document.getElementById(id), KEY = 'aeronym-room';
-const START = [{ t: 2.8, text: 'Hold on the newspaper a little longer.', done: true }, { t: 12, text: 'Let the ending fade more slowly.', done: true }];
+const $ = id => document.getElementById(id), KEY = 'aeronym-room-film';
+const START = [{ t: 7.2, text: 'Let the eye look around before it blinks.', done: true }, { t: 17.4, text: 'Hold the logo a little longer at the end.', done: true }];
 const PLAN = [['Brief', 'Days 1 to 2'], ['Storyboard', 'Days 3 to 4'], ['Film', 'Days 5 to 9'], ['Your review', 'Days 10 to 11'], ['Final files', 'Days 12 to 13'], ['Launch', 'Day 14']];
 let s = { notes: START, ok: false };
 try { const k = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(k?.notes)) s = k; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
-const v = $('v'), seek = $('s'), len = () => v.duration || 13.2, mm = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+const v = $('v'), seek = $('s'), len = () => v.duration || 19.2, mm = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 
 function tick() {
@@ -14,14 +14,24 @@ function tick() {
 }
 const jump = t => { v.pause(); v.currentTime = t; };
 
+/* Un solo proyecto: el estado de arriba sale del storyboard y del film juntos */
+let board = { ok: false, seen: false, open: 0 };
+function head() {
+  const open = s.notes.filter(n => !n.done).length, many = (n, w) => `${n} ${w}${n > 1 ? 's' : ''} for us to work on.`;
+  const [at, turn, fine] = !board.ok ? [1, board.open ? many(board.open, 'comment') : 'Your turn: review the storyboard.', 'Comment on any shot. We only start animating once you approve.']
+    : !board.seen ? [2, 'Storyboard approved. We start animating.', 'You will review the film on days 10 to 11.']
+    : !s.ok ? [3, open ? many(open, 'note') : 'Your turn: review the film.', 'Two days are set aside for your feedback. Each extra day moves the launch by one day.']
+    : [4, 'Film approved. Your files are ready.', 'On schedule. Launch is on day 14.'];
+  $('turn').textContent = turn; $('fine').textContent = fine; schedule($('plan'), at);
+}
 const schedule = (ol, at) => ol.replaceChildren(...PLAN.map(([a, b], i) => { const li = el('li', '', i < at ? 'done' : i === at ? 'now' : ''); if (i === at) li.setAttribute('aria-current', 'step'); li.append(el('b', a), el('span', b)); return li; }));
 
 function draw() {
-  const open = s.notes.filter(n => !n.done).length, at = s.ok ? 4 : 3;
+  const open = s.notes.filter(n => !n.done).length;
   $('film').classList.toggle('approved', s.ok);
-  $('turn').textContent = s.ok ? 'Film approved. Your files are ready.' : open ? `${open} ${open > 1 ? 'notes' : 'note'} for us to work on.` : 'Your turn: review the film.';
-  schedule($('plan'), at);
-  $('fine').textContent = s.ok ? 'On schedule. Launch is on day 14.' : 'Two days are set aside for your feedback. Each extra day moves the launch by one day.';
+
+
+  head();
   const list = [...s.notes].sort((a, b) => a.t - b.t);
   $('list').replaceChildren(...list.map(n => {
     const li = el('li', '', n.done ? 'done' : ''), b = el('button'); b.type = 'button'; b.append(el('time', mm(n.t)), el('span', n.text), el('small', n.done ? 'Done in version 2' : 'Sent to the team')); b.onclick = () => jump(n.t); li.append(b);

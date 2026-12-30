@@ -30,6 +30,7 @@ for (const a of document.querySelectorAll('a[data-door]')) {
     e.preventDefault(); if (busy) return; busy = true; const dir = a.dataset.door; build();
     await sweep(dir === 'down' ? HIGH : LOW, COVER, 540, 'cubic-bezier(.6,0,.3,1)');
     try { sessionStorage.setItem(KEY, dir + Date.now()); } catch {} location.href = a.href;
+    await wait(9000); if (layer && !document.hidden) leave(dir === 'down' ? 'up' : 'down');   // si la otra página no llegó, se destapa esta
   });
 }
 if (from) { busy = true; build(true); const pic = document.querySelector('[data-first]'); Promise.race([Promise.all([document.fonts.ready, inked, pic?.decode?.().catch(() => {}), wait(60)]), wait(1200)]).then(() => leave(from)); }

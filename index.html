@@ -6,8 +6,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=swap">
 <link rel="stylesheet" href="shared/base.css"><link rel="stylesheet" href="style.css">
 </head><body>
-<main><div class="stage" id="stage"><div class="pin" id="pin">
-  <header class="top" id="top"><a class="logo" href="#" aria-label="Aeronym"><svg data-lockup></svg></a><nav class="in" aria-label="Main"><a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a></nav><a class="cta in" href="#contact">Start a project</a></header>
+<main><header class="top" id="top"><a class="logo" href="#" aria-label="Aeronym"><svg data-lockup></svg></a><nav class="in" aria-label="Main"><a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a></nav><a class="cta in" href="#contact">Start a project</a></header>
+<div class="stage" id="stage"><div class="pin" id="pin">
 <section class="hero" id="hero">
   <canvas id="c" aria-hidden="true"></canvas>
   <div class="mid">
@@ -17,35 +17,33 @@
       <div class="row"><button class="chip" type="button" data-need="Launch film" aria-pressed="false">Launch film</button><button class="chip" type="button" data-need="Website" aria-pressed="false">Website</button><button class="chip" type="button" data-need="Ads" aria-pressed="false">Ads</button><button class="send" aria-label="Book a call"><span>Book a call</span><svg viewBox="0 0 24 24"><path d="M5 12h14M12.5 5.5 19 12l-6.5 6.5"/></svg></button></div></form></div>
   </div>
 </section>
-<section class="reel" id="reel" aria-labelledby="t2">
-  <video id="v" data-src="films/eventos-pde.mp4" poster="films/eventos-pde.jpg" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
-  <h2 class="big" id="t2">Make the first look count</h2><button class="pill" type="button" data-play="eventos-pde"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0v14l12-7z"/></svg>Watch with sound</button>
+<section class="piece" id="piece" aria-label="What we make">
+  <div class="view" id="view"><canvas id="k" aria-hidden="true"></canvas></div>
+  <div class="reel" id="reel"><video id="v" src="films/eventos-pde.mp4" poster="films/eventos-pde.jpg" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div>
+  <div class="beat mid2"><h2 class="big">Three parts, made as one</h2><p>The film, the website and the ads come from the same studio and tell the same story.</p></div>
+  <div class="beat side"><h2 class="big">The film</h2><p>Shows what you built and why it matters, in the first seconds people give you.</p></div>
+  <div class="beat side"><h2 class="big">The website</h2><p>Opens where the film ends, with the same look and the same story.</p></div>
+  <div class="beat side"><h2 class="big">The ads</h2><p>Short cuts of the film, made for each feed, so people keep seeing it after launch day.</p></div>
+  <div class="beat over"><h2 class="big">Made to be watched</h2><button class="pill" type="button" data-play="eventos-pde"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0v14l12-7z"/></svg>Watch with sound</button></div>
 </section>
-</div></div>
-<div class="page" id="page">
-<section class="block" id="services" aria-labelledby="t4"><h2 class="big up" id="t4">The film, the website and the ads, made together</h2>
-  <div class="doors">
-    <button class="door up" style="--i:0" type="button" data-job="Launch film"><span class="glass"><video data-src="films/onze-clip.mp4" poster="films/onze-clip.jpg" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Launch film</b><span>Motion graphics and footage that show what you made and why it matters.</span><i>Start with this <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12.5 5.5 19 12l-6.5 6.5"/></svg></i></button>
-    <button class="door up" style="--i:1" type="button" data-job="Website"><span class="glass"><video data-src="films/sound-and-visuals-clip.mp4" poster="films/sound-and-visuals-clip.jpg" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Website</b><span>The page people open after the film, designed to match it.</span><i>Start with this <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12.5 5.5 19 12l-6.5 6.5"/></svg></i></button>
-    <button class="door up" style="--i:2" type="button" data-job="Ads"><span class="glass"><video data-src="films/eventos-pde-clip.mp4" poster="films/eventos-pde-clip.jpg" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Ads</b><span>Shorter versions of the film, cut for each feed.</span><i>Start with this <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12.5 5.5 19 12l-6.5 6.5"/></svg></i></button>
-  </div></section>
-<section class="block" id="work" aria-labelledby="t5"><h2 class="big up" id="t5">Selected work</h2>
-  <ul class="works">
-    <li class="up"><button class="work" type="button" data-play="onze" aria-label="Watch Onze summer drop"><span class="glass"><video data-src="films/onze-clip.mp4" poster="films/onze-clip.jpg" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span class="pill play"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0v14l12-7z"/></svg>Watch</span></span><span class="say"><b>Onze summer drop</b><span>Drop film</span></span></button></li>
-    <li class="up"><button class="work" type="button" data-play="pulso" aria-label="Watch Pulso"><span class="glass"><video data-src="films/pulso-clip.mp4" poster="films/pulso-clip.jpg" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span class="pill play"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0v14l12-7z"/></svg>Watch</span></span><span class="say"><b>Pulso</b><span>Launch film for a music app</span></span></button></li>
-    <li class="up"><button class="work" type="button" data-play="judo-uruguay" aria-label="Watch Judo Uruguay"><span class="glass"><video data-src="films/judo-uruguay-clip.mp4" poster="films/judo-uruguay-clip.jpg" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span class="pill play"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0v14l12-7z"/></svg>Watch</span></span><span class="say"><b>Judo Uruguay</b><span>App film</span></span></button></li>
-    <li class="up"><button class="work" type="button" data-play="nexo-crm" aria-label="Watch Nexo CRM"><span class="glass"><video data-src="films/nexo-crm-clip.mp4" poster="films/nexo-crm-clip.jpg" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span class="pill play"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0v14l12-7z"/></svg>Watch</span></span><span class="say"><b>Nexo CRM</b><span>Launch film for a CRM</span></span></button></li>
-    <li class="up"><button class="work" type="button" data-play="sound-and-visuals" aria-label="Watch Sound and visuals"><span class="glass"><video data-src="films/sound-and-visuals-clip.mp4" poster="films/sound-and-visuals-clip.jpg" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span class="pill play"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0v14l12-7z"/></svg>Watch</span></span><span class="say"><b>Sound and visuals</b><span>Sound design</span></span></button></li>
-    <li class="up"><button class="work" type="button" data-play="cadence" aria-label="Watch Cadence"><span class="glass"><video data-src="films/cadence-clip.mp4" poster="films/cadence-clip.jpg" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span class="pill play"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0v14l12-7z"/></svg>Watch</span></span><span class="say"><b>Cadence</b><span>Launch film for a team app</span></span></button></li>
-  </ul></section>
-<section class="block" id="process" aria-labelledby="t6"><h2 class="big up" id="t6">How a launch comes together</h2>
-  <p class="lit">It starts with a call about the product, the people it is for and the date you have in mind.</p>
-  <p class="lit">We write the story and agree on it with you before anything moves.</p>
-  <p class="lit">Then the same team makes the film, the website and the ads, so they look like one launch.</p>
-  <p class="lit">On the day, everything goes out together.</p></section>
-</div>
-<section class="last" id="contact" aria-labelledby="t7"><div class="go"><h2 class="big up" id="t7">Set the date</h2><p class="up" style="--i:1">Tell us what you are launching and pick a time to talk.</p><a class="cta up" style="--i:2" href="#contact">Book a call</a></div>
-  <footer><a class="logo" href="#" aria-label="Aeronym, back to top"><svg data-lockup></svg></a><nav aria-label="Footer"><a href="#services">Services</a><a href="#work">Work</a><a href="#process">Process</a></nav><span id="year"></span></footer></section>
+</div><i class="mark" id="services"></i></div>
+<section class="block" id="work" aria-labelledby="t5"><h2 class="big up" id="t5">Recent work</h2>
+  <ul class="gal" id="gal" tabindex="0" aria-label="Films">
+    <li><button class="card" type="button" data-play="onze" aria-label="Watch Onze summer drop"><video src="films/onze-clip.mp4" poster="films/onze-clip.jpg" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span class="cap"><b>Onze summer drop</b><span>Drop film</span></span></button></li>
+    <li><button class="card" type="button" data-play="pulso" aria-label="Watch Pulso"><video src="films/pulso-clip.mp4" poster="films/pulso-clip.jpg" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span class="cap"><b>Pulso</b><span>Launch film for a music app</span></span></button></li>
+    <li><button class="card" type="button" data-play="sound-and-visuals" aria-label="Watch Sound and visuals"><video src="films/sound-and-visuals-clip.mp4" poster="films/sound-and-visuals-clip.jpg" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span class="cap"><b>Sound and visuals</b><span>Sound design</span></span></button></li>
+    <li><button class="card" type="button" data-play="nexo-crm" aria-label="Watch Nexo CRM"><video src="films/nexo-crm-clip.mp4" poster="films/nexo-crm-clip.jpg" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span class="cap"><b>Nexo CRM</b><span>Launch film for a CRM</span></span></button></li>
+    <li><button class="card" type="button" data-play="judo-uruguay" aria-label="Watch Judo Uruguay"><video src="films/judo-uruguay-clip.mp4" poster="films/judo-uruguay-clip.jpg" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span class="cap"><b>Judo Uruguay</b><span>App film</span></span></button></li>
+    <li><button class="card" type="button" data-play="cadence" aria-label="Watch Cadence"><video src="films/cadence-clip.mp4" poster="films/cadence-clip.jpg" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span class="cap"><b>Cadence</b><span>Launch film for a team app</span></span></button></li>
+  </ul>
+  <div class="dock"><div class="dots" id="dots"></div><button class="stop" type="button" id="stop" aria-label="Pause"><svg viewBox="0 0 14 14" aria-hidden="true"><path class="ps" d="M3 1.5h2.6v11H3zM8.4 1.5H11v11H8.4z"/><path class="pl" d="M3 1v12l9.5-6z"/></svg></button></div></section>
+<section class="block" id="process" aria-labelledby="t6"><h2 class="big up" id="t6">From first call to launch day</h2>
+  <ol class="steps"><li class="up" style="--i:0"><h3>We talk</h3><p>One call about the product, the people it is for and the date you have in mind.</p></li><li class="up" style="--i:1"><h3>We write</h3><p>You read the story and agree on it before anything moves.</p></li><li class="up" style="--i:2"><h3>We make it</h3><p>One team on the film, the website and the ads, so they look like one launch.</p></li><li class="up" style="--i:3"><h3>You launch</h3><p>Everything goes out together, on the same day.</p></li></ol></section>
+<section class="block build" id="build" aria-labelledby="t7"><div class="view" id="view2"></div>
+  <div class="pick"><h2 class="big up" id="t7">Build your launch</h2><p class="up">Choose what you need. You can change it on the call.</p>
+    <div class="tiles up"><button class="tile" type="button" data-need="Launch film" aria-pressed="false"><b>The film</b><span>One launch film, ready for your site and your socials.</span></button><button class="tile" type="button" data-need="Website" aria-pressed="false"><b>The website</b><span>The page your launch opens on.</span></button><button class="tile" type="button" data-need="Ads" aria-pressed="false"><b>The ads</b><span>Short cuts of the film for each feed.</span></button></div>
+    <div class="total up"><p id="total" role="status">Nothing chosen yet</p><a class="cta" href="#contact">Book a call</a></div></div></section>
+<footer><a class="logo" href="#" aria-label="Aeronym, back to top"><svg data-lockup></svg></a><nav aria-label="Footer"><a href="#services">Services</a><a href="#work">Work</a><a href="#process">Process</a></nav><span id="year"></span></footer>
 </main>
 <dialog id="ask" aria-labelledby="t3"><div class="sheet">
   <div class="shell" id="shell" aria-hidden="true"></div>
@@ -63,5 +61,5 @@
   </form>
 </div></dialog>
 <dialog id="player" aria-label="Film"><video id="film" controls playsinline></video><button class="pill" type="button" id="shut">Close</button></dialog>
-<script src="shared/logo.js"></script><script src="shared/loader.js"></script><script src="glass.js"></script><script src="main.js"></script>
+<script src="shared/logo.js"></script><script src="shared/loader.js"></script><script src="mark.js"></script><script src="main.js"></script>
 </body></html>

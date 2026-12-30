@@ -90,13 +90,14 @@ const place = () => { W = cv.clientWidth; H = cv.clientHeight; const d = Math.mi
 let px = 0, py = 0, sx = 0, sy = 0, born = 0, last = 0; addEventListener('pointermove', e => { px = e.clientX / innerWidth * 2 - 1; py = 1 - e.clientY / innerHeight * 2; }, { passive: true });
 function draw(now) {
   const dt = Math.min(.1, Math.max(0, now - last) / 1000), k = 1 - Math.exp(-dt * 2.6), k2 = 1 - Math.exp(-dt * 9); last = now; sx += (px - sx) * k; sy += (py - sy) * k; pulse *= Math.exp(-dt * 1.7);
-  if (dlg.open && !flat) { a = cl(a + dt / (want ? 1.15 : -.8)); if (goal) Z = mix4(Z, goal, k2); shell(); if (want && a > .62) dlg.classList.add('on'); root.classList.toggle('asking', want || a > .45); if (!want && a <= 0) dlg.close(); }
+  if (dlg.open && !flat) { a = cl(a + dt / (want ? 1.15 : -.8)); if (goal) Z = mix4(Z, goal, k2); shell(); if (want && a > .86) dlg.classList.add('on'); root.classList.toggle('asking', want || a > .45); if (!want && a <= 0) dlg.close(); }
+  if (window.heroCovered && !dlg.open && !still) return;   // con la página encima, el vidrio no se dibuja
   if (!gl) return; const A = flat ? 0 : ease(a), tall = W < 760;
   set('uR', cv.width, cv.height); set('uP', sx, sy); set('uT', still ? 4 : now / 1000); set('uRise', still ? 1 : born ? 1 - (1 - Math.min(1, (now - born) / 2600)) ** 4 : 0); set('uPulse', pulse); set('uW', Math.min(46, W / 9) * cv.width / W);
-  set('uL', mix(0, tall ? .34 : .22, A)); set('uD', mix(0, tall ? 0 : Math.PI / 2, A)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  set('uL', mix(window.heroSink || 0, tall ? .34 : .22, A)); set('uD', mix(0, tall ? 0 : Math.PI / 2, A)); gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 place(); addEventListener('resize', place); document.fonts.ready.then(place);
 if (!still) requestAnimationFrame(function loop(n) { requestAnimationFrame(loop); if (!document.hidden) draw(n); });
-Loader({ onReveal() { born = performance.now(); place(); } });
+Loader({ ready: new Promise(r => window.warmDone = r), onReveal() { born = performance.now(); place(); } });
 
 })();

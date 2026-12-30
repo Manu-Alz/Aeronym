@@ -6,19 +6,35 @@ $('year').textContent = '© ' + new Date().getFullYear() + ' Aeronym';
 const film = $('film'), scr = $('screen'), inn = $('screen-in'), form = $('f'), words = hero.querySelector('.words'), parts = [...form.children], flat = root.classList.contains('flat');
 /* Un solo botón Book a call en pantalla: el del menú aparece cuando no hay otro a la vista */
 const asks = new Set(), one = () => root.classList.toggle('one', asks.size > 0), watch = new IntersectionObserver(E => { E.forEach(e => e.isIntersecting ? asks.add(e.target) : asks.delete(e.target)); one(); }); [document.querySelector('.brand .cta'), ...(flat ? [form] : [])].forEach(b => watch.observe(b));
-const cl = v => Math.max(0, Math.min(1, v)), mix = (a, b, t) => a + (b - a) * t, ramp = (v, a, b) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); }; let V = 1, W = 1, S = 1, F = [0, 0, 1, 1], off = 1;
+const cl = v => Math.max(0, Math.min(1, v)), mix = (a, b, t) => a + (b - a) * t, ramp = (v, a, b) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); }; let V = 1, W = 1, S = 1, F = [0, 0, 1, 1], off = 1, hold = null;
 // off: scroll en el que asoma la sección siguiente
+/* En el teléfono, el teclado corre la página para mostrar el campo. Eso no es un scroll de la persona: mientras se escribe, el hero queda quieto y la tarjeta sube hasta entrar en lo que deja libre el teclado */
+if (matchMedia('(pointer: coarse)').matches) {
+  const field = $('q'), mid = hero.querySelector('.mid'), vv = window.visualViewport; let back = 0, down = null;
+  const seat = () => { if (hold === null) return; const base = hero.getBoundingClientRect().top + mid.offsetTop, top = base + form.offsetTop, from = vv?.offsetTop || 0, end = from + (vv?.height || innerHeight), lo = Math.max(from + 12, 72) - top, hi = end - 14 - top - form.offsetHeight, d = hi < 0 ? Math.max(hi, lo) : Math.max(0, lo);
+    mid.style.transform = d ? `translateY(${Math.round(d)}px)` : ''; root.classList.toggle('tight', base + words.offsetTop + d < Math.max(from + 8, 68)); };
+  const home = () => { if (hold !== null && !down && Math.abs(scrollY - hold) > 1) scrollTo({ top: hold, behavior: 'instant' }); };
+  const free = drag => { if (hold === null) return; clearTimeout(back); if (!drag) scrollTo({ top: hold, behavior: 'instant' }); hold = null; mid.style.transform = ''; root.classList.remove('typing', 'tight'); if (!flat) morph(); };
+  field.addEventListener('focus', () => { clearTimeout(back); if (hold === null) hold = scrollY; root.classList.add('typing'); seat(); });
+  field.addEventListener('blur', () => { clearTimeout(back); back = setTimeout(free, 140); });
+  vv?.addEventListener('resize', seat); vv?.addEventListener('scroll', seat); addEventListener('scroll', () => { if (hold === null) return; clearTimeout(back); back = setTimeout(() => document.activeElement === field ? (home(), seat()) : free(), 260); }, { passive: true });
+  addEventListener('touchstart', e => { down = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true }); for (const t of ['touchend', 'touchcancel']) addEventListener(t, () => { down = null; }, { passive: true });
+  addEventListener('touchmove', e => { if (hold !== null && down && Math.abs(e.touches[0].clientY - down[1]) > 14) { field.blur(); free(true); } }, { passive: true });
+  form.addEventListener('click', e => { if (!e.target.closest('button, textarea')) field.focus({ preventScroll: true }); });
+}
 /* El film propio: corre solo y sin sonido mientras está a la vista (los navegadores no permiten otra cosa). Al tocarlo vuelve a empezar con sonido y controles; al terminar o al irse, sigue mudo. Con movimiento reducido o ahorro de datos, espera el toque */
 const own = $('own'), watchIt = $('watch'), auto = !still && !navigator.connection?.saveData; let near = false, shown = flat, loud = false;
 const full = () => document.fullscreenElement === own || own.webkitDisplayingFullscreen, setLoud = on => { loud = on; own.muted = !on; own.loop = !on; own.controls = on; own.tabIndex = on ? 0 : -1; scr.classList.toggle('playing', on); };
 const roll = () => { if (full()) return; const on = near && shown; if (!on) { own.pause(); if (loud) setLoud(false); } else if (!loud && auto && own.paused) own.play().catch(() => {}); };
 watchIt.onclick = () => { setLoud(true); own.currentTime = 0; own.play().catch(() => { setLoud(false); roll(); }); own.focus({ preventScroll: true }); };
+/* Si el navegador lo pausa por su cuenta estando a la vista, sigue */
+own.addEventListener('pause', () => { if (!loud) setTimeout(roll, 250); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) roll(); });
 own.onended = () => { const f = document.activeElement === own; setLoud(false); if (auto) { own.currentTime = 0; roll(); } else own.load(); if (f) watchIt.focus({ preventScroll: true }); };
-new IntersectionObserver(([e]) => { near = e.isIntersecting; roll(); }, { threshold: .25 }).observe(flat ? scr : film.firstElementChild);
+new IntersectionObserver(E => { near = E.at(-1).isIntersecting; roll(); }, { threshold: .25 }).observe(flat ? scr : film.firstElementChild);
 const size = () => { if (flat) return; W = root.clientWidth; V = film.firstElementChild.offsetHeight; S = Math.round(V * (W < 760 ? .6 : .75)); const w = Math.min(1320, W - 2 * Math.max(20, Math.min(56, W * .04)), (V - 76 - 44) * 16 / 9), h = w * 9 / 16, top = 76 + (V - 76 - h) / 2, tail = V - top - h, gap = Math.max(72, Math.min(110, V * .12));
   F = [(W - w) / 2, top, w, h]; film.style.setProperty('--run', S + 'px'); off = Math.max(S + gap - tail, S * .8); film.style.marginBottom = off - S + 'px'; morph(); };
 function morph(e_, at_) {
-  const y = Math.max(0, at_ ?? scrollY), p = cl(y / S), e = ramp(p, .1, 1), grown = p > .1, text = 1 - ramp(p, 0, .3), box = 1 - ramp(p, 0, .1);
+  const y = Math.max(0, at_ ?? hold ?? scrollY), p = cl(y / S), e = ramp(p, .1, 1), grown = p > .1, text = 1 - ramp(p, 0, .3), box = 1 - ramp(p, 0, .1);
   words.style.opacity = p ? text : ''; words.style.transform = p ? `translateY(${-(1 - text) * 48}px)` : ''; words.style.visibility = text ? '' : 'hidden'; parts.forEach(c => c.style.opacity = p ? box : ''); form.style.visibility = grown ? 'hidden' : '';
   scr.style.visibility = grown ? 'visible' : ''; scr.style.pointerEvents = p > .9 ? 'auto' : 'none';
   if (grown) { const f = form.getBoundingClientRect(), o = p < 1 ? 0 : film.firstElementChild.getBoundingClientRect().top, A = [f.left, f.top - o, f.width, f.height], [x, t, w, h] = p < 1 ? A.map((v, k) => mix(v, F[k], e)) : F; scr.style.transform = `translate(${x}px,${t}px)`; scr.style.width = w + 'px'; scr.style.height = h + 'px'; }

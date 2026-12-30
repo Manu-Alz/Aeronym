@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Example launch room: Aeronym</title><meta name="description" content="Where Aeronym clients review their storyboard and film, leave notes and collect their files."><meta name="robots" content="noindex"><meta name="theme-color" content="#000000">
+<script>try{const d=(sessionStorage.getItem('aeronym-door')||'').match(/^(up|down)(\d+)$/);if(d&&Date.now()-d[2]<15000){document.documentElement.classList.add('door');document.documentElement.dataset.door=d[1]}}catch{}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-80 -125 520 520'%3E%3Crect x='-80' y='-125' width='520' height='520' rx='110'/%3E%3Cpath fill='%23f4f5f7' d='M111 0H238V132H360V270H236V135H173L92 270H0V184Z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=swap">
 <link rel="stylesheet" href="../shared/base.css"><link rel="stylesheet" href="room.css">
 </head><body>
-<header class="bar"><a class="logo" href="../" aria-label="Aeronym, back to the site"><svg data-lockup></svg></a><p>Example room. What you do here stays on this device.</p></header>
+<header class="bar"><a class="logo" href="../" data-door="down" aria-label="Aeronym, back to the site"><svg data-lockup></svg></a><p>Example room. What you do here stays on this device.</p></header>
 <main>
   <div class="head"><div><h1>Aeronym</h1><p>Launch film, 19 seconds</p></div><p class="turn" id="turn" role="status"></p></div>
 
@@ -17,7 +18,7 @@
   <div class="stage" id="storyboard">
   <section class="review" aria-label="Storyboard review">
     <div class="player" id="b-player">
-      <img class="still" id="b-img" width="1600" height="900" alt="">
+      <img class="still" id="b-img" data-first width="1600" height="900" alt="">
       <div class="shot"><div><h2 id="b-title"></h2><p id="b-what"></p><p id="b-sound"></p></div><span id="b-count" aria-live="polite"></span><div class="step"><button type="button" id="b-prev" aria-label="Previous shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button type="button" id="b-next" aria-label="Next shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div></div>
       <ol class="shots" id="b-shots" aria-label="All shots"></ol>
     </div>
@@ -53,5 +54,5 @@
     </ul></section>
   </div>
 </main>
-<script src="../shared/logo.js"></script><script src="room.js"></script><script src="board.js"></script>
+<script src="../shared/logo.js"></script><script src="room.js"></script><script src="board.js"></script><script src="../shared/door.js"></script>
 </body></html>

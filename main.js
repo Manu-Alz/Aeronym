@@ -17,17 +17,18 @@ all('[data-need]').forEach(b => b.onclick = () => { const k = b.dataset.need, on
 ['n', 'm'].forEach(i => $(i).addEventListener('input', () => { $(i).removeAttribute('aria-invalid'); tell(); }));
 
 /* ---------- El pedido se abre desde el elemento que se tocó y al cerrar vuelve a él ---------- */
-let want = false, a = 0, from = null, fly = false, O = [0, 0, 1, 1];
+const touch = matchMedia('(pointer: coarse)').matches; let want = false, a = 0, from = null, fly = false, O = [0, 0, 1, 1];
 const show = el => {
   if (dlg.open) return; from = el; const b = el.getBoundingClientRect(); O = [b.left, b.top, b.width, b.height]; fly = el === $('f') && !!line();
   dlg.showModal(); dlg.scrollTop = 0; Z = [0, 0, 1, 1]; measure(); want = true; pulse = 1;
   if (flat) { a = 1; dlg.classList.add('on'); } else { root.classList.add('held', 'asking'); shell(); }
   (line() || matchMedia('(pointer:coarse)').matches ? h2 : q2).focus({ preventScroll: true });
 };
-const hide = () => { want = false; dlg.classList.remove('on'); if (flat) dlg.close(); };
+const hide = () => { want = false; if (from === $('f')) { const r = from.getBoundingClientRect(); O = [r.left, r.top, r.width, r.height]; } dlg.classList.remove('on'); if (flat) dlg.close(); };
 dlg.addEventListener('cancel', e => { e.preventDefault(); hide(); }); $('x').onclick = hide;
-dlg.addEventListener('close', () => { want = false; a = 0; dlg.classList.remove('on'); root.classList.remove('held', 'asking'); const b = from === $('f') ? q : from; b?.focus({ preventScroll: true }); });
-{ const fits = () => dlg.scrollHeight <= dlg.clientHeight + 1, stop = e => { if (fits()) e.preventDefault(); }; dlg.addEventListener('wheel', stop, { passive: false }); dlg.addEventListener('touchmove', stop, { passive: false }); // la página de atrás no se mueve
+dlg.addEventListener('close', () => { want = false; a = 0; dlg.classList.remove('on'); root.classList.remove('held', 'asking'); const b = from === $('f') ? (touch ? $('f').querySelector('.send') : q) : from;   // en el teléfono, un foco sin toque deja el campo activo pero sin teclado
+  b?.focus({ preventScroll: true }); });
+{ const fits = () => dlg.scrollHeight <= dlg.clientHeight + 1 && !(window.visualViewport?.height < innerHeight - 120), stop = e => { if (fits()) e.preventDefault(); }; dlg.addEventListener('wheel', stop, { passive: false }); dlg.addEventListener('touchmove', stop, { passive: false }); // la página de atrás no se mueve
   dlg.addEventListener('keydown', e => { if (/^(Page|Arrow(Up|Down)|Home|End)/.test(e.key) && !e.target.matches('input') && fits()) e.preventDefault(); }); }
 q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('f').requestSubmit(); } });
 $('f').addEventListener('submit', e => { e.preventDefault(); show($('f')); });

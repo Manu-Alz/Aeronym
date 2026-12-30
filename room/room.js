@@ -24,7 +24,7 @@ function head() {
     : [4, 'Film approved. Your files are ready.', 'On schedule. Launch is on day 14.'];
   $('turn').textContent = turn; $('fine').textContent = fine; schedule($('plan'), at);
 }
-const schedule = (ol, at) => ol.replaceChildren(...PLAN.map(([a, b], i) => { const li = el('li', '', i < at ? 'done' : i === at ? 'now' : ''); if (i === at) li.setAttribute('aria-current', 'step'); li.append(el('b', a), el('span', b)); return li; }));
+const schedule = (ol, at) => ol.replaceChildren(...PLAN.map(([a, b], i) => { const li = el('li', '', i < at ? 'done' : i === at ? 'now' : ''); li.style.setProperty('--k', i); if (i === at) li.setAttribute('aria-current', 'step'); li.append(el('b', a), el('span', b)); return li; }));
 
 function draw() {
   const open = s.notes.filter(n => !n.done).length;

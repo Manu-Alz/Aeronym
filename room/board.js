@@ -63,7 +63,7 @@ $('b-ok').addEventListener('animationend', () => $('b-ok').classList.remove('her
 
 /* Los dos pasos del mismo proyecto: el film se abre al aprobar el storyboard */
 const show = id => { if (id === 'film' && !b.ok) id = 'storyboard'; for (const a of tabs) { const on = a.hash === '#' + id; $(a.hash.slice(1)).hidden = !on; on ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); } if (id === 'film') { if (!b.seen) { b.seen = true; keep(); paint(); } draw(); } else v.pause(); return id; };
-const visit = id => history.replaceState(null, '', '#' + show(id));
+const visit = id => { const was = $('film').hidden, now = show(id); history.replaceState(null, '', '#' + now); if (was !== $('film').hidden) { const g = $(now); g.classList.remove('swap'); void g.offsetWidth; g.classList.add('swap'); g.onanimationend = e => { if (e.target === g) g.classList.remove('swap'); }; } };
 tabs.forEach(a => a.onclick = e => { e.preventDefault(); if (a === film && !b.ok) { pinned = true; return tell(true); } visit(a.hash.slice(1)); });
 paint(); go(0); const pick = () => show(location.hash === '#film' || (!location.hash && b.seen) ? 'film' : 'storyboard'); addEventListener('hashchange', pick); pick();
 })();

@@ -29,7 +29,7 @@ async function open(quiet) {
 /* Entrada con proyecto y contraseña */
 let hint = '', see = () => {}; const bad = (t, i) => { hint = t; $('err').textContent = tr(t); if (i) { i.setAttribute('aria-invalid', 'true'); i.focus(); } };
 function door(why = '') {
-  d = null; wrong = ''; $('v').pause(); $('v').removeAttribute('src'); src = ''; at = 0; sure = ''; if ($('show').open) $('show').close(); $('hello').hidden = $('room').hidden = $('wait').hidden = $('out').hidden = true; $('door').hidden = false; document.title = tr('Launch room: Aeronym');
+  d = null; wrong = ''; $('v').pause(); $('v').removeAttribute('src'); src = ''; at = 0; sure = ''; if ($('show').open) $('show').close(); $('hello').hidden = $('room').hidden = $('wait').hidden = $('out').hidden = true; $('door').hidden = false; Curtain.close(); document.title = tr('Launch room: Aeronym');
   $('user').value = user; $('pass').value = ''; bad(why); if (matchMedia('(pointer:fine)').matches) (user ? $('pass') : $('user')).focus();
 }
 function leave(why) { const k = keys(); delete k[user]; keep(k); token = ''; door(why); }
@@ -47,12 +47,14 @@ $('in').onsubmit = async e => {
 $('out').onclick = () => { call({ do: 'logout' }).catch(() => {}); leave(''); };
 }
 function shut(code) {
-  wrong = code; $('hello').hidden = $('room').hidden = $('door').hidden = true; $('wait').hidden = false; $('v').pause();
+  wrong = code; $('hello').hidden = $('room').hidden = $('door').hidden = true; $('wait').hidden = false; $('v').pause(); Curtain.close();
   $('wt').textContent = tr('We could not open your room'); $('wp').textContent = tr(WHY[code] || 'Something failed on our side. Try again in a moment.'); $('again').hidden = false;
 }
 if (!demo) $('again').onclick = () => { $('again').hidden = true; $('wt').textContent = tr('Opening your room'); $('wp').textContent = ''; open(); };
-function take(x) { const first = !d, came = !d?.film && !!x.film; d = x; got = Date.now(); wrong = ''; if (first) { try { if (!localStorage.getItem('aeronym-lang') && d.lang !== lang()) document.querySelector('.lang').click(); } catch {} tab = turn(); } if (!can(tab)) tab = turn(); for (const i of ['wait', 'door']) if ($(i)) $(i).hidden = true; const hi = !!d.welcome && !seen('hello'); $('hello').hidden = !hi; $('room').hidden = hi; if ($('out')) $('out').hidden = false; draw(); if (first || came) premiere(); }
-$('hi-go').onclick = () => { saw('hello'); $('hello').hidden = true; $('room').hidden = false; draw(); $('room').classList.add('enters'); scrollTo(0, 0); premiere(); if (!$('show').open) $('tabs').querySelector('[aria-current=page]')?.focus({ preventScroll: true }); };
+function take(x) { const first = !d, came = !d?.film && !!x.film; d = x; got = Date.now(); wrong = ''; if (first) { try { if (!localStorage.getItem('aeronym-lang') && d.lang !== lang()) document.querySelector('.lang').click(); } catch {} tab = turn(); } if (!can(tab)) tab = turn(); for (const i of ['wait', 'door']) if ($(i)) $(i).hidden = true; const hi = !!d.welcome && !seen('hello'); $('hello').hidden = !hi; $('room').hidden = hi; if (hi) Curtain.close(); if ($('out')) $('out').hidden = false; draw(); if (!hi && Curtain.on) return reveal(); if (first || came) premiere(); }
+/* Se abre el telón y aparece el proyecto. El estreno, si hay, espera a que termine */
+async function reveal() { $('room').classList.add('enters'); scrollTo(0, 0); await Curtain.open(); if (!d || $('room').hidden) return; premiere(); if (!$('show').open) $('tabs').querySelector('[aria-current=page]')?.focus({ preventScroll: true }); }
+$('hi-go').onclick = async () => { if (seen('hello')) return; saw('hello'); if (!calm) await $('hello').animate({ opacity: [1, 0], transform: ['none', 'scale(.985)'] }, { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished; $('hello').hidden = true; for (const a of $('hello').getAnimations()) a.cancel(); $('room').hidden = false; draw(); reveal(); };
 
 /* En qué paso está el proyecto */
 /* Film se abre apenas se aprueba el storyboard: mientras no está, muestra los planos aprobados y qué sigue */

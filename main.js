@@ -1,6 +1,6 @@
 (() => {
-/* ---------- CONECTAR AQUÍ: link del calendario (Cal.com, Calendly o similar). Mientras esté vacío, el pedido no se envía a nadie ---------- */
-const CALENDAR = '';
+/* ---------- Cada pedido se guarda en la base privada de Aeronym (función studio de Supabase). El horario se elige en un calendario de Cal.com abierto dentro de la página, sin mostrar de quién es la cuenta ---------- */
+const CALENDAR = 'manualzugaray/30min', API = 'https://rzbsjlrdkwoqneimnqxp.supabase.co/functions/v1/studio';
 
 const root = document.documentElement, $ = i => document.getElementById(i), all = q => [...document.querySelectorAll(q)], still = matchMedia('(prefers-reduced-motion: reduce)').matches, cv = $('c'), q = $('q'), q2 = $('q2'), h2 = $('t3'), dlg = $('ask'), say = $('say');
 const cl = v => Math.max(0, Math.min(1, v)), ASK = () => tr('What are you launching?'), mix = (a, b, t) => a + (b - a) * t; let pulse = 0;
@@ -8,7 +8,7 @@ const cl = v => Math.max(0, Math.min(1, v)), ASK = () => tr('What are you launch
 /* ---------- El pedido: lo que se escribe o elige en el hero ya queda cargado abajo ---------- */
 const need = new Set(); let when = '', month, brief = null;
 const line = () => q2.value.trim().replace(/\s+/g, ' '), title = () => { const t = line() || ASK(); if (h2.textContent !== t) { h2.textContent = t; h2.style.setProperty('--fit', t.length > 60 ? .66 : t.length > 36 ? .82 : 1); measure(); } };
-const tell = (t = '', err = false) => { say.textContent = t; say.className = err ? 'err' : ''; };
+const tell = (t = '', err = false) => { say.textContent = t; say.className = err ? 'err' : ''; measure(); };
 const typed = from => { const to = from === q ? q2 : q; to.value = from.value; pulse = Math.min(1, pulse + .22); q2.removeAttribute('aria-invalid'); tell(); title(); };
 q.addEventListener('input', () => { if (/\n/.test(q.value)) q.value = q.value.replace(/\n/g, ' '); typed(q); }); q2.addEventListener('input', () => typed(q2));
 all('[data-need]').forEach(b => b.onclick = () => { const k = b.dataset.need, on = !need.has(k); if (on && k === 'Not sure yet') need.clear(); if (on) { need.delete(k === 'Not sure yet' ? '' : 'Not sure yet'); need.add(k); } else need.delete(k); all('[data-need]').forEach(x => x.setAttribute('aria-pressed', need.has(x.dataset.need))); pulse = Math.min(1, pulse + .5); tell(); });
@@ -35,20 +35,36 @@ $('f').addEventListener('submit', e => { e.preventDefault(); show($('f')); });
 document.addEventListener('click', e => { const l = e.target.closest('a'); if (l?.hash === '#contact') { e.preventDefault(); show(l); } });
 
 const text = B => B.map(([k, v]) => k + ': ' + v).join('\n');
-$('b').addEventListener('submit', e => {
-  e.preventDefault(); const name = $('n').value.trim(), mail = $('m').value.trim(), miss = (t, el, mark) => { tell(tr(t), true); if (mark) el.setAttribute('aria-invalid', 'true'); el.focus(); };
+const ID = crypto.randomUUID(); let sending = false, booked = null, guest = {};
+/* ---------- Calendario: se carga recién cuando el pedido ya está guardado ---------- */
+const box = $('cal'); let made = '', late;
+const calApi = () => window.Cal ??= (() => { const C = function () { const a = arguments; if (!C.loaded) { C.loaded = true; C.ns = {}; C.q = C.q || []; const s = document.createElement('script'); s.src = 'https://app.cal.com/embed/embed.js'; document.head.append(s); } if (a[0] === 'init' && typeof a[1] === 'string') { const f = C.ns[a[1]] = C.ns[a[1]] || function () { f.q.push(arguments); }; f.q = f.q || []; f.q.push(a); C.q.push(['initNamespace', a[1]]); } else C.q.push(a); }; return C; })();
+const calendar = () => {
+  const key = JSON.stringify(guest) + lang(); if (made === key) return; made = key; const wait = t => { $('calsay').textContent = t; }; wait(tr('Loading the calendar')); $('calbox').replaceChildren(); const C = calApi(), n = 'call' + Date.now(); C('init', n, { origin: 'https://cal.com' }); const N = C.ns[n];
+  N('inline', { elementOrSelector: '#calbox', calLink: CALENDAR, config: { ...guest, theme: 'dark', layout: 'month_view' } }); N('ui', { theme: 'dark', hideEventTypeDetails: true, layout: 'month_view', cssVarsPerTheme: { dark: { 'cal-brand': '#f4f5f7', 'cal-bg': '#101114' } } });
+  clearTimeout(late); late = setTimeout(() => { made = ''; $('calbox').replaceChildren(); wait(tr('The calendar did not load. We have your request and will write to {0} to set up the call.', guest.email)); }, 20000);
+  N('on', { action: 'linkReady', callback: () => { clearTimeout(late); wait(''); } });
+  N('on', { action: 'bookingSuccessfulV2', callback: e => { booked = { at: e.detail?.data?.startTime }; brief(); if (box.open) box.close(); measure(); $('dh').focus({ preventScroll: true }); } });
+};
+$('time').onclick = () => { box.showModal(); calendar(); }; $('cx').onclick = () => box.close(); box.addEventListener('click', e => { if (e.target === box) box.close(); });
+$('b').addEventListener('submit', async e => {
+  e.preventDefault(); if (sending) return; const name = $('n').value.trim(), mail = $('m').value.trim(), miss = (t, el, mark) => { tell(tr(t), true); if (mark) el.setAttribute('aria-invalid', 'true'); el.focus(); };
   if (!line()) return miss('Tell us what you are launching.', q2, true); if (!need.size) return miss('Choose what you need.', $('need').firstElementChild); if (!when) return miss('Choose when you launch.', $('when').firstElementChild);
   if (!name) return miss('Add your name.', $('n'), true); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return miss('Add an email we can reply to.', $('m'), true);
   brief = () => { const B = [['Launching', line()], ['Needs', [...need].map(k => tr(k)).join(', ')], ['Launch', month(when, true)], ['Name', name], ['Email', mail]].map(([k, v]) => [tr(k), v]);
     $('sum').replaceChildren(...B.flatMap(([k, v]) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; return [a, b]; }));
-    $('next').textContent = tr(CALENDAR ? 'The calendar is open in a new tab, with this already filled in.' : 'Our calendar is not connected yet, so nothing has been sent.'); return B; };
-  const B = brief();
-  if (CALENDAR) { const u = new URL(CALENDAR), n = text(B.slice(0, 3)); u.searchParams.set('name', name); u.searchParams.set('email', mail); u.searchParams.set(/calendly/.test(u.host) ? 'a1' : 'notes', n); window.open(u, '_blank', 'noopener'); }
-  $('steps').hidden = true; $('done').hidden = false; $('steps').style.display = 'none'; $('dh').focus({ preventScroll: true }); pulse = 1; measure();
+    $('next').textContent = !CALENDAR ? tr('We will write to {0} to set up the call.', mail) : !booked ? tr('One step left: pick a time for the call.') : booked.at ? tr('{0}. The details are on their way to {1}.', new Date(booked.at).toLocaleString(lang(), { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).replace(/^./, c => c.toUpperCase()), mail) : tr('The details are on their way to {0}.', mail);
+    $('dh').textContent = tr(booked ? 'Your call is booked' : 'We have your request'); if (CALENDAR) { $('copy').hidden = true; $('time').hidden = $('edit').hidden = !!booked; } guest = { name, email: mail, notes: text(B.slice(0, 3)) }; };
+  brief();
+  sending = true; $('go').disabled = true; tell(tr('Sending'));
+  try { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ do: 'ask', id: ID, launching: line(), needs: [...need], launch: month(when, true), name, email: mail, lang: lang() }), signal: AbortSignal.timeout(20000) }); if (!r.ok) throw Error(); }
+  catch { return tell(tr('We could not send it. Nothing you wrote was lost: try again in a moment.'), true); } finally { sending = false; $('go').disabled = false; }
+  tell(); if (!dlg.open) return; $('steps').hidden = true; $('done').hidden = false; $('steps').style.display = 'none'; $('dh').focus({ preventScroll: true }); pulse = 1; measure(); if (CALENDAR) calApi()('preload', { calLink: CALENDAR });
 });
 $('edit').onclick = () => { $('done').hidden = true; $('steps').hidden = false; $('steps').style.display = ''; tell(); q2.focus({ preventScroll: true }); measure(); };
-$('copy').onclick = async () => { const L = [...$('sum').children], B = []; for (let i = 0; i < L.length; i += 2) B.push([L[i].textContent, L[i + 1].textContent]); try { await navigator.clipboard.writeText(text(B)); $('copy').textContent = tr('Copied'); } catch { $('copy').textContent = tr('Could not copy'); } setTimeout(() => $('copy').textContent = tr('Copy brief'), 1800); };
-addEventListener('lang', () => { q.placeholder = ASK(); tell(); title(); brief?.(); $('copy').textContent = tr('Copy brief'); });
+$('copy').onclick = async () => { const L = [...$('sum').children], B = []; for (let i = 0; i < L.length; i += 2) B.push([L[i].textContent, L[i + 1].textContent]); try { await navigator.clipboard.writeText(text(B)); $('copy').textContent = tr('Copied'); } catch { $('copy').textContent = tr('Could not copy'); } setTimeout(() => $('copy').textContent = tr('Copy request'), 1800); };
+const lead = () => { if (CALENDAR) $('lead').firstChild.data = tr('Answer this and pick a time for the call. We only use your details for that.') + ' '; }; lead();
+addEventListener('lang', () => { lead(); q.placeholder = ASK(); tell(); title(); brief?.(); $('copy').textContent = tr('Copy request'); });
 
 const EX = ['A payroll app for restaurants', 'An AI notetaker for doctors', 'A bank account for freelancers', 'Series A news, out in three weeks'];
 if (!still) { let e = 0, n = 0, d = 1; setTimeout(function tick() { if (dlg.open) { n = 0; d = 1; q.placeholder = ASK(); } else if (document.activeElement !== q && !q.value) { const s = tr(EX[e]); n += d; q.placeholder = n > 0 ? s.slice(0, n) : ASK(); if (d > 0 && n >= s.length) { d = -2; return setTimeout(tick, 2200); } if (n <= 0) { d = 1; n = 0; e = (e + 1) % EX.length; return setTimeout(tick, 500); } } else q.placeholder = ASK(); setTimeout(tick, d > 0 ? 46 : 18); }, 5200); }
@@ -101,6 +117,6 @@ function draw(now) {
 }
 place(); addEventListener('resize', place); document.fonts.ready.then(place);
 if (!still) requestAnimationFrame(function loop(n) { requestAnimationFrame(loop); if (!document.hidden) draw(n); });
-Loader({ ready: new Promise(r => window.warmDone = r), onReveal() { born = performance.now(); place(); } });
+Loader({ ready: new Promise(r => window.warmDone = r), onReveal() { born = performance.now(); place(); if (location.hash === '#contact') { history.replaceState(null, '', location.pathname); setTimeout(() => show($('f')), 700); } } });
 
 })();

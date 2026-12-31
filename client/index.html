@@ -4,7 +4,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-80 -125 520 520'%3E%3Crect x='-80' y='-125' width='520' height='520' rx='110'/%3E%3Cpath fill='%23f4f5f7' d='M111 0H238V132H360V270H236V135H173L92 270H0V184Z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://rzbsjlrdkwoqneimnqxp.supabase.co" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=swap">
-<link rel="stylesheet" href="../shared/base.css?v=74e20212"><link rel="stylesheet" href="../room/room.css?v=0c6533b8"><link rel="stylesheet" href="client.css?v=66915dfd">
+<link rel="stylesheet" href="../shared/base.css?v=74e20212"><link rel="stylesheet" href="../room/room.css?v=492bca8e"><link rel="stylesheet" href="client.css?v=b761d6ef">
 </head><body>
 <header class="bar"><a class="logo" href="../" aria-label="Aeronym, back to the site"><svg data-lockup></svg></a><div class="acts"><button class="out" type="button" id="out" hidden>Sign out</button><button class="lang" type="button" hidden></button></div></header>
 <main id="wait"><div class="msg" role="status"><h1 id="wt">Opening your room</h1><p id="wp"></p><button class="skip" type="button" id="again" hidden>Try again</button></div></main>
@@ -12,10 +12,11 @@
   <form id="in" novalidate><label for="user">Project</label><div><input id="user" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60"></div>
     <label for="pass">Password</label><div class="eye"><input id="pass" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="100"><button type="button" id="see" aria-pressed="false">Show</button></div>
     <button class="skip" id="enter">Open the room</button><p class="err" id="err" role="alert"></p></form></div></main>
+<main id="hello" hidden><div class="hello"><div class="tile" hidden><img alt=""></div><h1 id="hi"></h1><p id="hi-t"></p><p class="by">The Aeronym team</p><button class="skip" type="button" id="hi-go">Start</button></div></main>
 <main id="room" hidden>
-  <div class="head"><div><h1 id="client"></h1><p id="title"></p></div><p class="turn" id="turn" role="status"></p></div>
-  <section aria-label="Schedule"><ol class="plan" id="plan"></ol><p class="fine" id="fine"></p></section>
-  <nav class="stages" aria-label="Steps to review" id="tabs"></nav>
+  <div class="head"><div class="who"><div class="tile" hidden><img alt=""></div><div><h1 id="client"></h1><p id="title"></p></div></div><p class="day" id="day"><span id="day-t"></span><b id="day-d"></b></p></div>
+  <nav class="nav" id="nav" aria-label="Project steps"><ol class="steps" id="tabs"></ol><div class="tip" id="tip" role="status" hidden><p><b id="tip-t"></b><span id="tip-p"></span></p><button type="button" id="tip-go">Show me where to approve</button></div></nav>
+  <div class="now"><div><div role="status"><h2 id="turn"></h2><p id="fine"></p></div><div class="news" id="news" hidden></div></div><button class="skip" type="button" id="jump" hidden></button></div>
 
   <div class="stage" id="brief" hidden>
     <section class="review" aria-label="Brief review">
@@ -28,7 +29,7 @@
     <section class="review" aria-label="Storyboard review">
       <div class="player" id="frame">
         <img class="still" id="img" width="1600" height="900" alt="">
-        <div class="shot"><div><h2 id="s-title"></h2><p id="s-what"></p><p id="s-sound"></p></div><span id="s-count" aria-live="polite"></span><div class="step"><button type="button" id="prev" aria-label="Previous shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button type="button" id="next" aria-label="Next shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div></div>
+        <div class="shot"><div><h3 id="s-title"></h3><p id="s-what"></p><p id="s-sound"></p></div><span id="s-count" aria-live="polite"></span><div class="step"><button type="button" id="prev" aria-label="Previous shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button type="button" id="next" aria-label="Next shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div></div>
         <ol class="shots" id="shots" aria-label="All shots"></ol>
       </div>
       <div class="notes" data-step="board"></div>
@@ -39,14 +40,17 @@
     <section class="review" aria-label="Film review">
       <div class="player"><video id="v" playsinline preload="metadata" aria-label="Your film"></video>
         <div class="ctl"><button type="button" id="pp" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4 2.5v11l9-5.5z"/><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button>
-          <div class="seek"><input id="s" type="range" min="0" max="1" step="0.05" value="0" aria-label="Position in the film"><div id="pins"></div></div><span id="t">0:00 / 0:00</span></div>
+          <div class="seek"><input id="s" type="range" min="0" max="1" step="0.05" value="0" aria-label="Position in the film"><div id="pins"></div></div><span id="t">0:00 / 0:00</span>
+          <button class="line" type="button" id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button></div>
       </div>
       <div class="notes" data-step="film"></div>
     </section>
   </div>
 
-  <div class="stage" id="files" hidden><section aria-labelledby="fh"><div class="files-top"><h2 id="fh">Files</h2><p id="fp"></p></div><ul class="files" id="list"></ul></section></div>
+  <div class="stage" id="files" hidden><section aria-label="Files"><p class="soon" id="fp"></p><ul class="files" id="list"></ul></section>
+    <section class="kit" id="kit" aria-labelledby="kit-h" hidden><div class="kit-top"><h2 id="kit-h">Launch kit</h2><p>Texts ready to copy, and what to post each day.</p></div><ul class="posts" id="posts" aria-label="Post texts"></ul><div class="days"><h3>What to post and when</h3><ol id="days"></ol></div></section></div>
   <p class="oops" id="oops" role="alert"></p>
 </main>
-<script src="../shared/lang.js?v=862a4c45"></script><script src="../shared/logo.js?v=2ba942de"></script><script src="client.js?v=4b02ab3d"></script>
+<dialog class="show" id="show" aria-labelledby="pt"><div id="screen"><video id="pv" playsinline preload="auto" aria-label="Your film"></video><div class="bill"><div class="tile" hidden><img alt=""></div><h2 id="pt"></h2><p id="pp-t"></p><div><button class="skip" type="button" id="pgo"></button><button class="back" type="button" id="pno"></button></div></div><button class="quit" type="button" id="quit">Close</button></div></dialog>
+<script src="../shared/lang.js?v=74f7b97a"></script><script src="../shared/logo.js?v=2ba942de"></script><script src="../room/room.js?v=246d448e"></script>
 </body></html>

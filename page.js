@@ -105,7 +105,7 @@ const follow = e => { const x = e.clientX - board.getBoundingClientRect().left; 
 board.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') follow(e); }); $('cols').addEventListener('pointerdown', follow); $('cols').addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') follow(e); });
 play.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); move(Math.max(0, Math.min(4, Math.floor(aim) + d)) + .98); } });
 
-/* La oferta: un film o una campaña. La campaña lleva film, web y ads, y se le puede sacar o sumar cada parte; con el film solo, vuelve a ser Film */
+/* La oferta: un film o una campaña. La campaña lleva dos films, web y ads, y se le puede sacar o sumar cada parte; con el film solo, vuelve a ser Film */
 /* PRECIOS: se cambian acá y en los dos <em> de .offer en index.html */
 const PRICE = { film: 'from $1,500', campaign: 'from $3,500' };
 const PARTS = ['Launch film', 'Website', 'Ads'], SHORT = { 'Launch film': 'film', Website: 'website', Ads: 'ads' }, kit = $('kit'), chips = [...$('need').children], pressed = b => b.getAttribute('aria-pressed') === 'true';
@@ -115,7 +115,7 @@ const render = () => { kit.classList.toggle('solo', kind === 'film'); all('.offe
 const show = () => {
   picked = PARTS.filter(k => inc.has(k)); const next = picked.length === 1 && inc.has('Launch film') ? 'film' : 'campaign', turn = next !== kind; kind = next;
   all('[data-part]').forEach(b => { const on = inc.has(b.dataset.part); b.setAttribute('aria-pressed', on); if (b.className === 'add') { b.lastElementChild.textContent = tr(on ? 'In the campaign' : 'Add to campaign'); b.closest('.card').classList.toggle('out', !on); } });
-  plan.classList.add('picked'); tracks.forEach(t => t.classList.toggle('on', inc.has(t.dataset.track))); const s = names(); const cost = tr(kind === 'film' ? PRICE.film : picked.length === 3 ? PRICE.campaign : 'quoted on the call'); $('offer-cost').textContent = kind === 'film' || picked.length === 3 ? tr(PRICE.campaign) : cost; $('sum-plan').textContent = (kind === 'film' ? tr('Film') : tr('Campaign: ') + s) + ', ' + cost; $('offer-sub').textContent = kind === 'film' ? tr('Film, website and ads') : cap(s); if (stage >= 0) words2();
+  plan.classList.add('picked'); tracks.forEach(t => t.classList.toggle('on', inc.has(t.dataset.track))); const all3 = tr('Two films, website and ads'), s = picked.length === 3 ? all3[0].toLowerCase() + all3.slice(1) : names(); const cost = tr(kind === 'film' ? PRICE.film : picked.length === 3 ? PRICE.campaign : 'quoted on the call'); $('offer-cost').textContent = kind === 'film' || picked.length === 3 ? tr(PRICE.campaign) : cost; $('sum-plan').textContent = (kind === 'film' ? tr('Film') : tr('Campaign: ') + s) + ', ' + cost; $('offer-sub').textContent = kind === 'film' ? all3 : cap(s); if (stage >= 0) words2();
   if (!turn) return; render(); if (!still) [...kit.children].filter(c => c.offsetWidth).sort((a, b) => b.matches('.film') - a.matches('.film')).forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: i * 70, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
 };
 const offer = k => { inc = new Set(k === 'film' ? ['Launch film'] : PARTS); push(); show(); };

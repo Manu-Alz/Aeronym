@@ -63,7 +63,7 @@ const run = new IntersectionObserver(E => E.forEach(({ target: v, isIntersecting
 if (!still) all('.films li:nth-child(n+2) button').forEach(b => { const v = b.querySelector('video'), go = () => v.play().catch(() => {}), stop = () => v.pause(); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') go(); }); b.addEventListener('pointerleave', stop); b.addEventListener('focus', go); b.addEventListener('blur', stop); });
 
 /* La tira: recorrer el film con el puntero o las flechas */
-const ev = $('ev'), strip = $('strip'), head = $('head'); let held = false; const dur = () => ev.duration || 13.2;
+const ev = $('ev'), strip = $('strip'), head = $('head'); let held = false; const dur = () => ev.duration || 17.57;
 const seek = t => { ev.preload = 'auto'; ev.currentTime = Math.max(0, Math.min(dur() - .05, t)); mark(); }, mark = () => { const t = ev.currentTime; head.style.left = t / dur() * 100 + '%'; strip.setAttribute('aria-valuenow', Math.round(t)); };
 strip.addEventListener('pointermove', e => { cutOff(); const r = strip.getBoundingClientRect(); if (!held) { held = true; ev.pause(); } seek((e.clientX - r.left) / r.width * dur()); });
 strip.addEventListener('pointerleave', () => { held = false; if (ev.on) ev.play().catch(() => {}); });

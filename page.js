@@ -88,18 +88,18 @@ function pan(n) { if (!seen) { prev = 0; return; } const dt = prev ? Math.min(.0
 /* El plan: refleja lo elegido en cualquier parte de la página y se recorre con el mouse, el dedo o las flechas */
 const plan = $('plan'), tracks = all('[data-track]'), board = $('board'), heads = [...$('cols').children].slice(1), bars = [...board.querySelectorAll('[data-s]')], play = $('play'), NAMES = ['Call', 'Story', 'Production', 'Launch day', 'After'];
 let picked = ['Launch film', 'Website', 'Ads'], T = 0, aim = 0, moving = false, touched = false, edges = [0, 1, 2, 3, 4, 5];
-const list = L => L.length < 3 ? L.join(' and ') : L.slice(0, -1).join(', ') + ', and ' + L.at(-1), of = o => picked.map(k => o[k]);
+const list = L => L.length < 3 ? L.join(tr(' and ')) : L.slice(0, -1).join(', ') + tr(', and ') + L.at(-1), of = o => picked.map(k => tr(o[k])), cap = s => s[0].toUpperCase() + s.slice(1);
 const TELL = [
-  () => 'You tell us about the product, who it is for and the date. We plan back from there.',
-  () => 'We write ' + list(of({ 'Launch film': 'the script and storyboard', Website: 'the copy and structure of the page', Ads: 'the angle of each ad' })) + '.',
-  () => 'We ' + list(of({ 'Launch film': 'animate and score the film', Website: 'design and build the page', Ads: 'cut the ads' })) + '.',
-  () => { const s = list(of({ 'Launch film': 'the film premieres', Website: 'the page goes live', Ads: 'the ads start' })); return s[0].toUpperCase() + s.slice(1) + (picked.length === 1 ? '.' : ', all on the same day.'); },
-  () => picked.includes('Ads') ? 'The ads keep running after launch day.' : 'Your launch is out. Add ads to keep it running.'];
+  () => tr('You tell us about the product, who it is for and the date. We plan back from there.'),
+  () => tr('We write ') + list(of({ 'Launch film': 'the script and storyboard', Website: 'the copy and structure of the page', Ads: 'the angle of each ad' })) + '.',
+  () => cap(tr('We ') + list(of({ 'Launch film': 'animate and score the film', Website: 'design and build the page', Ads: 'cut the ads' }))) + '.',
+  () => { const s = list(of({ 'Launch film': 'the film premieres', Website: 'the page goes live', Ads: 'the ads start' })); return cap(s) + (picked.length === 1 ? '.' : tr(', all on the same day.')); },
+  () => tr(picked.includes('Ads') ? 'The ads keep running after launch day.' : 'Your launch is out. Add ads to keep it running.')];
 const X = t => { const i = Math.min(4, Math.floor(t)); return edges[i] + (edges[i + 1] - edges[i]) * (t - i); }, back = x => { for (let i = 0; i < 5; i++) if (x < edges[i + 1]) return i + Math.max(0, x - edges[i]) / (edges[i + 1] - edges[i]); return 5; };
 const grid = () => { const b = board.getBoundingClientRect().left; edges = heads.map(h => h.getBoundingClientRect().left - b); edges.push(heads[4].getBoundingClientRect().right - b); paint(); };
-let stage = -1; const words2 = () => { $('st').textContent = NAMES[stage]; $('st-txt').textContent = TELL[stage](); };
+let stage = -1; const words2 = () => { $('st').textContent = tr(NAMES[stage]); $('st-txt').textContent = TELL[stage](); };
 function paint() { const x = X(T); play.style.transform = `translateX(${x}px)`; bars.forEach(b => { const s = X(+b.dataset.s), f = cl((x - s) / (X(+b.dataset.e) - s)); b.style.setProperty('--f', f.toFixed(4)); });
-  const i = Math.min(4, Math.floor(T)); if (i !== stage) { stage = i; heads.forEach((h, k) => h.classList.toggle('at', k === i)); play.setAttribute('aria-valuenow', i); play.setAttribute('aria-valuetext', NAMES[i]); words2(); } }
+  const i = Math.min(4, Math.floor(T)); if (i !== stage) { stage = i; heads.forEach((h, k) => h.classList.toggle('at', k === i)); play.setAttribute('aria-valuenow', i); play.setAttribute('aria-valuetext', tr(NAMES[i])); words2(); } }
 const step = () => { T += (aim - T) * .22; if (Math.abs(aim - T) < .002) { T = aim; moving = false; } paint(); if (moving) requestAnimationFrame(step); }, move = t => { touched = true; aim = Math.max(0, Math.min(4.999, t)); if (still) { T = aim; paint(); } else if (!moving) { moving = true; requestAnimationFrame(step); } };
 const follow = e => { const x = e.clientX - board.getBoundingClientRect().left; if (x >= edges[0] - 6) move(back(x)); };
 board.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') follow(e); }); $('cols').addEventListener('pointerdown', follow); $('cols').addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') follow(e); });
@@ -110,19 +110,22 @@ play.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, A
 const PRICE = { film: 'from $1,500', campaign: 'from $3,500' };
 const PARTS = ['Launch film', 'Website', 'Ads'], SHORT = { 'Launch film': 'film', Website: 'website', Ads: 'ads' }, kit = $('kit'), chips = [...$('need').children], pressed = b => b.getAttribute('aria-pressed') === 'true';
 let inc = new Set(PARTS), kind = 'campaign';
-const names = () => picked.map(k => SHORT[k]).join(', ').replace(/, ([^,]*)$/, ' and $1'), push = () => chips.forEach(b => { if (pressed(b) !== inc.has(b.dataset.need)) b.click(); });   // lo elegido pasa al pedido
+const names = () => picked.map(k => tr(SHORT[k])).join(', ').replace(/, ([^,]*)$/, tr(' and ') + '$1'), push = () => chips.forEach(b => { if (pressed(b) !== inc.has(b.dataset.need)) b.click(); });   // lo elegido pasa al pedido
 const render = () => { kit.classList.toggle('solo', kind === 'film'); all('.offer button').forEach(b => b.setAttribute('aria-pressed', b.dataset.offer === kind)); };
 const show = () => {
   picked = PARTS.filter(k => inc.has(k)); const next = picked.length === 1 && inc.has('Launch film') ? 'film' : 'campaign', turn = next !== kind; kind = next;
-  all('[data-part]').forEach(b => { const on = inc.has(b.dataset.part); b.setAttribute('aria-pressed', on); if (b.className === 'add') { b.lastElementChild.textContent = on ? 'In the campaign' : 'Add to campaign'; b.closest('.card').classList.toggle('out', !on); } });
-  plan.classList.add('picked'); tracks.forEach(t => t.classList.toggle('on', inc.has(t.dataset.track))); const s = names(); const cost = kind === 'film' ? PRICE.film : picked.length === 3 ? PRICE.campaign : 'quoted on the call'; $('offer-cost').textContent = kind === 'film' || picked.length === 3 ? PRICE.campaign : cost; $('sum-plan').textContent = (kind === 'film' ? 'Film' : 'Campaign: ' + s) + ', ' + cost; $('offer-sub').textContent = kind === 'film' ? 'Film, website and ads' : s[0].toUpperCase() + s.slice(1); if (stage >= 0) words2();
+  all('[data-part]').forEach(b => { const on = inc.has(b.dataset.part); b.setAttribute('aria-pressed', on); if (b.className === 'add') { b.lastElementChild.textContent = tr(on ? 'In the campaign' : 'Add to campaign'); b.closest('.card').classList.toggle('out', !on); } });
+  plan.classList.add('picked'); tracks.forEach(t => t.classList.toggle('on', inc.has(t.dataset.track))); const s = names(); const cost = tr(kind === 'film' ? PRICE.film : picked.length === 3 ? PRICE.campaign : 'quoted on the call'); $('offer-cost').textContent = kind === 'film' || picked.length === 3 ? tr(PRICE.campaign) : cost; $('sum-plan').textContent = (kind === 'film' ? tr('Film') : tr('Campaign: ') + s) + ', ' + cost; $('offer-sub').textContent = kind === 'film' ? tr('Film, website and ads') : cap(s); if (stage >= 0) words2();
   if (!turn) return; render(); if (!still) [...kit.children].filter(c => c.offsetWidth).sort((a, b) => b.matches('.film') - a.matches('.film')).forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: i * 70, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
 };
 const offer = k => { inc = new Set(k === 'film' ? ['Launch film'] : PARTS); push(); show(); };
 all('[data-offer]').forEach(b => b.addEventListener('click', () => offer(b.dataset.offer)));
-all('[data-part]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.part; if (inc.has(k)) { if (inc.size === 1) { $('sum-plan').textContent = 'Keep at least one piece'; return; } inc.delete(k); } else inc.add(k); push(); show(); }));
+all('[data-part]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.part; if (inc.has(k)) { if (inc.size === 1) { $('sum-plan').textContent = tr('Keep at least one piece'); return; } inc.delete(k); } else inc.add(k); push(); show(); }));
 new MutationObserver(() => { const k = PARTS.filter(x => chips.some(b => b.dataset.need === x && pressed(b))); if (k.length && k.join() !== picked.join()) { inc = new Set(k); show(); } }).observe($('need'), { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
 grid(); addEventListener('resize', grid); document.fonts.ready.then(grid); show();
+/* Al cambiar de idioma: lo que escribe el código, y el lugar que deja libre el botón Book a call cuando se esconde */
+const acts = document.querySelector('.acts'), room = () => acts.style.setProperty('--go', acts.lastElementChild.offsetWidth + 6 + 12 + 'px'); room(); addEventListener('resize', room); document.fonts.ready.then(room);
+addEventListener('lang', () => { stage = -1; grid(); show(); size(); room(); });
 if (still) { T = aim = 3.98; paint(); } else { const io = new IntersectionObserver(X => { const x = X.at(-1); if (!x.isIntersecting || root.classList.contains('warming')) return; io.disconnect(); let t0 = 0; requestAnimationFrame(function f(n) { if (touched) return; t0 ||= n; const k = Math.min(1, (n - t0) / 3400); T = aim = 3.98 * (k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2); paint(); if (k < 1) requestAnimationFrame(f); }); }, { threshold: .6 }); io.observe(board); }
 /* Detrás del loader se muestra un instante cada sección, así la placa de video ya tiene todo preparado y la primera bajada no se traba */
 (async () => {

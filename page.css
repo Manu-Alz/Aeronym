@@ -3,7 +3,7 @@ body{background:#000}
 html{scroll-behavior:smooth}
 .hero{position:sticky;top:min(0px,calc(100svh - 620px));background:#000}
 #c{opacity:var(--lit,1)}.held #c{transition:opacity .4s}.asking #c{opacity:1}
-.js.ready main>header .cta{transition:opacity .25s,visibility .25s,background-color .2s;transition-delay:0s}.js.ready.one main>header .cta{opacity:0;visibility:hidden}
+.js.ready main>header .cta{transition:opacity .25s,visibility .25s,background-color .2s;transition-delay:0s}.js.ready.one main>header .cta{opacity:0;visibility:hidden}.js.ready .acts .lang{transition:color .2s,transform .35s cubic-bezier(.16,1,.3,1)}.js.ready.one .acts .lang{transform:translateX(var(--go,0px))}.acts{justify-self:end}
 .warming .page{position:fixed;top:0;left:0;width:100%;margin:0}
 /* El foco del campo se marca en la tarjeta entera, no en un recuadro adentro */
 textarea:focus-visible,#dh:focus{outline:0}#f:has(textarea:focus){box-shadow:inset 0 0 0 1px rgb(255 255 255/.42),inset 0 1px 0 rgb(255 255 255/.12),0 30px 80px -20px rgb(0 0 0/.7)}
@@ -84,4 +84,5 @@ main>header{position:fixed;transition:background-color .3s,box-shadow .3s,transl
 @media(max-width:420px){.txt{grid-template-columns:minmax(0,1fr)}.add{grid-area:auto;justify-self:start;margin-top:8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pic video{transition:none}}
 /* En el teléfono el botón de arriba aparece y desaparece de golpe: con fundido, el iPhone a veces lo dejaba pegado y con el texto en negro */
-@media(pointer:coarse){.js.ready main>header .cta{transition:none}.js.ready.one main>header .cta{display:none}}
+@media(pointer:coarse){.js.ready main>header .cta{transition:none}.js.ready.one main>header .cta{display:none}.js.ready.one .acts .lang{transform:translateX(12px)}}
+@media(max-width:360px){main>header{padding-inline:16px}main>header .logo svg{width:112px}main>header .cta{padding:0 12px}main>header .lang{min-width:36px;padding:0 8px}.cols{font-size:11px;letter-spacing:-.02em}}

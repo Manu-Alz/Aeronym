@@ -3,17 +3,17 @@
 const CALENDAR = '';
 
 const root = document.documentElement, $ = i => document.getElementById(i), all = q => [...document.querySelectorAll(q)], still = matchMedia('(prefers-reduced-motion: reduce)').matches, cv = $('c'), q = $('q'), q2 = $('q2'), h2 = $('t3'), dlg = $('ask'), say = $('say');
-const cl = v => Math.max(0, Math.min(1, v)), ASK = 'What are you launching?', mix = (a, b, t) => a + (b - a) * t; let pulse = 0;
+const cl = v => Math.max(0, Math.min(1, v)), ASK = () => tr('What are you launching?'), mix = (a, b, t) => a + (b - a) * t; let pulse = 0;
 
 /* ---------- El pedido: lo que se escribe o elige en el hero ya queda cargado abajo ---------- */
-const need = new Set(); let when = '';
-const line = () => q2.value.trim().replace(/\s+/g, ' '), title = () => { const t = line() || ASK; if (h2.textContent !== t) { h2.textContent = t; h2.style.setProperty('--fit', t.length > 60 ? .66 : t.length > 36 ? .82 : 1); measure(); } };
+const need = new Set(); let when = '', month, brief = null;
+const line = () => q2.value.trim().replace(/\s+/g, ' '), title = () => { const t = line() || ASK(); if (h2.textContent !== t) { h2.textContent = t; h2.style.setProperty('--fit', t.length > 60 ? .66 : t.length > 36 ? .82 : 1); measure(); } };
 const tell = (t = '', err = false) => { say.textContent = t; say.className = err ? 'err' : ''; };
 const typed = from => { const to = from === q ? q2 : q; to.value = from.value; pulse = Math.min(1, pulse + .22); q2.removeAttribute('aria-invalid'); tell(); title(); };
 q.addEventListener('input', () => { if (/\n/.test(q.value)) q.value = q.value.replace(/\n/g, ' '); typed(q); }); q2.addEventListener('input', () => typed(q2));
 all('[data-need]').forEach(b => b.onclick = () => { const k = b.dataset.need, on = !need.has(k); if (on && k === 'Not sure yet') need.clear(); if (on) { need.delete(k === 'Not sure yet' ? '' : 'Not sure yet'); need.add(k); } else need.delete(k); all('[data-need]').forEach(x => x.setAttribute('aria-pressed', need.has(x.dataset.need))); pulse = Math.min(1, pulse + .5); tell(); });
-{ const d = new Date(), M = [0, 1, 2, 3].map(i => { const x = new Date(d.getFullYear(), d.getMonth() + i, 1); return x.toLocaleString('en', { month: 'long' }) + (x.getFullYear() !== d.getFullYear() ? ' ' + x.getFullYear() : ''); }); if (d.getDate() > 20) M.shift(); else M.pop(); // a fin de mes ya no se ofrece el mes en curso
-  [...M, 'Later', 'No date yet'].forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t.replace(/ \d{4}$/, ''); b.setAttribute('aria-pressed', 'false'); b.onclick = () => { when = t; [...$('when').children].forEach(x => x.setAttribute('aria-pressed', x === b)); tell(); }; $('when').append(b); }); }
+{ const d = new Date(), M = [0, 1, 2, 3].map(i => { const x = new Date(d.getFullYear(), d.getMonth() + i, 1); return x; }), label = (t, year) => { if (typeof t === 'string') return tr(t); const m = t.toLocaleString(lang(), { month: 'long' }); return m[0].toUpperCase() + m.slice(1) + (year && t.getFullYear() !== d.getFullYear() ? ' ' + t.getFullYear() : ''); }; month = label; if (d.getDate() > 20) M.shift(); else M.pop(); // a fin de mes ya no se ofrece el mes en curso
+  [...M, 'Later', 'No date yet'].forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = label(t); addEventListener('lang', () => { b.textContent = label(t); }); b.setAttribute('aria-pressed', 'false'); b.onclick = () => { when = t; [...$('when').children].forEach(x => x.setAttribute('aria-pressed', x === b)); tell(); }; $('when').append(b); }); }
 ['n', 'm'].forEach(i => $(i).addEventListener('input', () => { $(i).removeAttribute('aria-invalid'); tell(); }));
 
 /* ---------- El pedido se abre desde el elemento que se tocó y al cerrar vuelve a él ---------- */
@@ -36,20 +36,22 @@ document.addEventListener('click', e => { const l = e.target.closest('a'); if (l
 
 const text = B => B.map(([k, v]) => k + ': ' + v).join('\n');
 $('b').addEventListener('submit', e => {
-  e.preventDefault(); const name = $('n').value.trim(), mail = $('m').value.trim(), miss = (t, el, mark) => { tell(t, true); if (mark) el.setAttribute('aria-invalid', 'true'); el.focus(); };
+  e.preventDefault(); const name = $('n').value.trim(), mail = $('m').value.trim(), miss = (t, el, mark) => { tell(tr(t), true); if (mark) el.setAttribute('aria-invalid', 'true'); el.focus(); };
   if (!line()) return miss('Tell us what you are launching.', q2, true); if (!need.size) return miss('Choose what you need.', $('need').firstElementChild); if (!when) return miss('Choose when you launch.', $('when').firstElementChild);
   if (!name) return miss('Add your name.', $('n'), true); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return miss('Add an email we can reply to.', $('m'), true);
-  const B = [['Launching', line()], ['Needs', [...need].join(', ')], ['Launch', when], ['Name', name], ['Email', mail]];
-  $('sum').replaceChildren(...B.flatMap(([k, v]) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; return [a, b]; }));
+  brief = () => { const B = [['Launching', line()], ['Needs', [...need].map(k => tr(k)).join(', ')], ['Launch', month(when, true)], ['Name', name], ['Email', mail]].map(([k, v]) => [tr(k), v]);
+    $('sum').replaceChildren(...B.flatMap(([k, v]) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; return [a, b]; }));
+    $('next').textContent = tr(CALENDAR ? 'The calendar is open in a new tab, with this already filled in.' : 'Our calendar is not connected yet, so nothing has been sent.'); return B; };
+  const B = brief();
   if (CALENDAR) { const u = new URL(CALENDAR), n = text(B.slice(0, 3)); u.searchParams.set('name', name); u.searchParams.set('email', mail); u.searchParams.set(/calendly/.test(u.host) ? 'a1' : 'notes', n); window.open(u, '_blank', 'noopener'); }
-  $('next').textContent = CALENDAR ? 'The calendar is open in a new tab, with this already filled in.' : 'Our calendar is not connected yet, so nothing has been sent.';
   $('steps').hidden = true; $('done').hidden = false; $('steps').style.display = 'none'; $('dh').focus({ preventScroll: true }); pulse = 1; measure();
 });
 $('edit').onclick = () => { $('done').hidden = true; $('steps').hidden = false; $('steps').style.display = ''; tell(); q2.focus({ preventScroll: true }); measure(); };
-$('copy').onclick = async () => { const L = [...$('sum').children], B = []; for (let i = 0; i < L.length; i += 2) B.push([L[i].textContent, L[i + 1].textContent]); try { await navigator.clipboard.writeText(text(B)); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Could not copy'; } setTimeout(() => $('copy').textContent = 'Copy brief', 1800); };
+$('copy').onclick = async () => { const L = [...$('sum').children], B = []; for (let i = 0; i < L.length; i += 2) B.push([L[i].textContent, L[i + 1].textContent]); try { await navigator.clipboard.writeText(text(B)); $('copy').textContent = tr('Copied'); } catch { $('copy').textContent = tr('Could not copy'); } setTimeout(() => $('copy').textContent = tr('Copy brief'), 1800); };
+addEventListener('lang', () => { q.placeholder = ASK(); tell(); title(); brief?.(); $('copy').textContent = tr('Copy brief'); });
 
 const EX = ['A payroll app for restaurants', 'An AI notetaker for doctors', 'A bank account for freelancers', 'Series A news, out in three weeks'];
-if (!still) { let e = 0, n = 0, d = 1; setTimeout(function tick() { if (dlg.open) { n = 0; d = 1; q.placeholder = ASK; } else if (document.activeElement !== q && !q.value) { const s = EX[e]; n += d; q.placeholder = n > 0 ? s.slice(0, n) : ASK; if (d > 0 && n >= s.length) { d = -2; return setTimeout(tick, 2200); } if (n <= 0) { d = 1; n = 0; e = (e + 1) % EX.length; return setTimeout(tick, 500); } } else q.placeholder = ASK; setTimeout(tick, d > 0 ? 46 : 18); }, 5200); }
+if (!still) { let e = 0, n = 0, d = 1; setTimeout(function tick() { if (dlg.open) { n = 0; d = 1; q.placeholder = ASK(); } else if (document.activeElement !== q && !q.value) { const s = tr(EX[e]); n += d; q.placeholder = n > 0 ? s.slice(0, n) : ASK(); if (d > 0 && n >= s.length) { d = -2; return setTimeout(tick, 2200); } if (n <= 0) { d = 1; n = 0; e = (e + 1) % EX.length; return setTimeout(tick, 500); } } else q.placeholder = ASK(); setTimeout(tick, d > 0 ? 46 : 18); }, 5200); }
 
 /* ---------- Vidrio ---------- */
 const FS = `#version 300 es

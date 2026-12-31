@@ -51,12 +51,13 @@ function shut(code) {
   $('wt').textContent = tr('We could not open your room'); $('wp').textContent = tr(WHY[code] || 'Something failed on our side. Try again in a moment.'); $('again').hidden = false;
 }
 if (!demo) $('again').onclick = () => { $('again').hidden = true; $('wt').textContent = tr('Opening your room'); $('wp').textContent = ''; open(); };
-function take(x) { const first = !d; d = x; got = Date.now(); wrong = ''; if (first) { try { if (!localStorage.getItem('aeronym-lang') && d.lang !== lang()) document.querySelector('.lang').click(); } catch {} tab = turn(); } if (!can(tab)) tab = turn(); for (const i of ['wait', 'door']) if ($(i)) $(i).hidden = true; const hi = !!d.welcome && !seen('hello'); $('hello').hidden = !hi; $('room').hidden = hi; if ($('out')) $('out').hidden = false; draw(); if (first) premiere(); }
+function take(x) { const first = !d, came = !d?.film && !!x.film; d = x; got = Date.now(); wrong = ''; if (first) { try { if (!localStorage.getItem('aeronym-lang') && d.lang !== lang()) document.querySelector('.lang').click(); } catch {} tab = turn(); } if (!can(tab)) tab = turn(); for (const i of ['wait', 'door']) if ($(i)) $(i).hidden = true; const hi = !!d.welcome && !seen('hello'); $('hello').hidden = !hi; $('room').hidden = hi; if ($('out')) $('out').hidden = false; draw(); if (first || came) premiere(); }
 $('hi-go').onclick = () => { saw('hello'); $('hello').hidden = true; $('room').hidden = false; draw(); $('room').classList.add('enters'); scrollTo(0, 0); premiere(); if (!$('show').open) $('tabs').querySelector('[aria-current=page]')?.focus({ preventScroll: true }); };
 
 /* En qué paso está el proyecto */
-const can = s => s === 'files' ? d.files.length > 0 : !!d[s];
-const turn = () => { for (const s of ORDER) if (d[s] && !d.ok[s]) return s; if (d.ok.film) return 'files'; return ORDER.filter(s => d[s]).pop() || 'brief'; };
+/* Film se abre apenas se aprueba el storyboard: mientras no está, muestra los planos aprobados y qué sigue */
+const can = s => s === 'files' ? d.files.length > 0 : !!d[s] || s === 'film' && d.ok.board;
+const turn = () => { for (const s of ORDER) if (d[s] && !d.ok[s]) return s; if (d.ok.film) return 'files'; if (d.ok.board) return 'film'; return ORDER.filter(s => d[s]).pop() || 'brief'; };
 const mine = s => d.notes.filter(n => n.step === s), pending = s => mine(s).filter(n => !n.done_in).length;
 const day = (s, o = { day: 'numeric', month: 'short' }) => new Date(s + 'T12:00:00').toLocaleDateString(lang(), o);
 function status() {
@@ -67,7 +68,7 @@ function status() {
   if (!d.ok.brief) return ['brief', ready('brief', 'comment') || tr('Your turn: read the brief.'), pending('brief') ? more : tr('It says what we are making and for whom. Approve it, or tell us what to change.')];
   if (!d.board) return ['board', tr('We are drawing your storyboard.'), date('board') ? tr('You will see it here by {0}.', date('board')) : ''];
   if (!d.ok.board) return ['board', ready('board', 'comment') || tr('Your turn: review the storyboard.'), pending('board') ? more : tr('Comment on any shot. We only start animating once you approve.')];
-  if (!d.film) return ['film', tr('We are making your film.'), date('film') ? tr('You will see it here by {0}.', date('film')) : ''];
+  if (!d.film) return ['film', tr('We are making your film.'), d.skip ? tr('A real one takes a few days. Here you can open it now.') : date('film') ? tr('You will see it here by {0}.', date('film')) : ''];
   if (!d.ok.film) return ['review', ready('film', 'note') || tr('Your turn: review the film.'), pending('film') ? more : tr('Play it, stop anywhere and leave a note at that second.')];
   if (d.unpaid) return ['files', tr('Film approved.'), tr('Your files open here as soon as the payment arrives.')];
   if (!d.live) return ['files', tr('Your files are ready.'), tr('Final versions, ready to post.')];
@@ -77,9 +78,9 @@ function status() {
 /* Barra de pasos: dice cómo va el proyecto y también lleva a cada parte. La revisión del film es parte del paso Film */
 const STEPS = [...ORDER, 'files', 'live'], plan = k => d.plan.find(p => p.k === k), CHECK = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="m5 9.4 2.7 2.7L13 6.6"/></svg>';
 const dates = s => { const a = plan(s), z = (s === 'film' && plan('review')) || a; return !a ? '' : a.from === z.to ? day(a.from) : tr('{0} to {1}', day(a.from), day(z.to)); };
-const stand = (s, now) => s === 'live' ? d.live ? ['done', 'Out'] : ['', ''] : s === 'files' ? !d.ok.film ? ['', ''] : d.unpaid ? ['work', 'After payment'] : ['done', 'Ready'] : d.ok[s] ? ['done', 'Approved'] : d[s] ? pending(s) ? ['work', 'We are on it'] : ['yours', 'Your turn'] : now === s ? ['work', 'In progress'] : ['', ''];
+const stand = (s, now) => s === 'live' ? d.live ? ['done', 'Out'] : ['', ''] : s === 'files' ? !d.ok.film ? ['', ''] : d.unpaid ? ['work', 'After payment'] : ['done', 'Ready'] : d.ok[s] ? ['done', 'Approved'] : d[s] ? pending(s) ? ['work', 'We are on it'] : ['yours', 'Your turn'] : s === 'film' && d.skip ? ['yours', 'See it now'] : now === s ? ['work', 'In progress'] : ['', ''];
 /* Paso cerrado: un cartel explica por qué y lleva a donde se abre, al pasar el mouse, con el foco o al tocar */
-const LOCK = { board: ['The storyboard is not open yet.', 'Approve the brief and we start drawing it.', 'We are drawing it now.'], film: ['The film is not open yet.', 'Approve the storyboard and we start animating it.', 'We are making it now.'], files: ['Your files are not here yet.', 'They open when you approve the film.'] };
+const LOCK = { board: ['The storyboard is not open yet.', 'Approve the brief and we start drawing it.', 'We are drawing it now.'], film: ['The film is not open yet.', 'Approve the storyboard and we start animating it.'], files: ['Your files are not here yet.', 'They open when you approve the film.'] };
 let tipped = '', pinned = false;
 function tell(s = '', b) {
   if (!s) pinned = false; tipped = s; const box = $('tip'); box.hidden = !s; if (!s) return; const [a, how, doing] = LOCK[s], prev = ORDER[ORDER.indexOf(s) - 1], own = s !== 'files' && d.ok[prev], by = dates(s) && plan(s) && tr('You will see it here by {0}.', day(plan(s).to, { day: 'numeric', month: 'long' })), can = ORDER.some(x => d[x] && !d.ok[x]);
@@ -103,10 +104,10 @@ function draw() {
     b.type = 'button'; b.dataset.s = s; if (s === tab) b.setAttribute('aria-current', 'page');
     if (open) { b.onclick = () => visit(s); b.onpointerenter = () => { if (!pinned) tell(); }; } else { b.setAttribute('aria-disabled', 'true'); b.setAttribute('aria-describedby', 'tip'); b.onclick = () => { tell(s, b); pinned = true; }; b.onfocus = () => tell(s, b); b.onpointerenter = e => { if (e.pointerType === 'mouse') tell(s, b); }; } return li; }));
   if (had) $('tabs').querySelector(`[data-s=${had}]:not([aria-disabled])`)?.focus({ preventScroll: true });
-  const jump = d.skip ? 'skip' : next !== tab && can(next) ? next : ''; $('jump').hidden = !jump; if (jump) { $('jump').textContent = tr(jump === 'skip' ? 'Skip ahead: see the film' : GO[jump]); $('jump').onclick = () => jump === 'skip' ? act({ do: 'skip' }, () => { tab = 'film'; }).then(premiere) : visit(jump); }
+  const jump = d.skip ? 'skip' : next !== tab && can(next) ? next : ''; $('jump').hidden = !jump; if (jump) { $('jump').textContent = tr(jump === 'skip' ? 'Skip ahead: see the film' : GO[jump]); $('jump').onclick = () => visit(jump === 'skip' ? 'film' : jump); }
   for (const s of [...ORDER, 'files']) $(s).hidden = s !== tab;
   $('items').replaceChildren(...(d.brief?.items || []).map(i => { const g = el('div'); g.append(el('dt', i.h), el('dd', i.t)); return g; }));
-  if (d.board) { shots(); go(Math.min(at, d.board.shots.length - 1)); } if (d.film) reel();
+  if (d.board) { shots(); go(Math.min(at, d.board.shots.length - 1)); } if (d.film) reel(); making();
   document.querySelectorAll('.notes').forEach(panel);
   $('fp').hidden = d.ok.film; $('fp').textContent = tr('Downloads open when you approve the film.');
   $('list').replaceChildren(...d.files.map(f => { const li = el('li'), p = el('div', '', 'pic' + (f.qr ? ' qr' : '')), a = el('a', f.url ? f.go || tr('Download') : tr(d.ok.film ? 'After payment' : 'After approval')); if (f.pic) { const i = el('img'); i.onload = () => p.classList.toggle('wide', !f.qr && i.naturalWidth / i.naturalHeight > 1.6); i.src = f.pic; i.alt = f.alt || ''; p.append(i); } if (f.url) { a.href = f.url; if (f.save) a.download = f.save; if (f.go) { a.target = '_blank'; a.rel = 'noopener'; } a.setAttribute('aria-label', a.textContent + ': ' + f.name); } else { a.setAttribute('role', 'link'); a.setAttribute('aria-disabled', 'true'); } li.append(p, el('h3', f.name), el('p', f.detail), a); return li; }));
@@ -127,7 +128,7 @@ function kit() {
   $('posts').replaceChildren(...k.posts.map(p => { const li = el('li'), top = el('div'), b = el('button', tr('Copy')), w = el('span', '', 'say'); w.setAttribute('aria-live', 'polite'); b.type = 'button'; b.setAttribute('aria-describedby', 'post-' + p.name.replace(/\W/g, '')); b.onclick = () => copy(p.t, b); w.append(b); const h = el('h3', p.name); h.id = 'post-' + p.name.replace(/\W/g, ''); top.append(h, w); li.append(top, el('p', p.t)); return li; }));
   $('days').replaceChildren(...k.days.map(x => { const li = el('li'), t = el('time', day(x.on, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase())); t.dateTime = x.on; li.append(t, el('p', x.t)); return li; }));
 }
-function visit(s) { if (s !== 'film') $('v').pause(); tab = s; sure = ''; draw(); $(s).classList.remove('swap'); void $(s).offsetWidth; $(s).classList.add('swap'); premiere(); }
+function visit(s) { if (s === 'film' && d.skip) return act({ do: 'skip' }, () => { tab = 'film'; }); if (s !== 'film') $('v').pause(); tab = s; sure = ''; draw(); $(s).classList.remove('swap'); void $(s).offsetWidth; $(s).classList.add('swap'); premiere(); }
 
 /* Comentarios y aprobación, iguales en los tres pasos */
 const spot = s => s === 'board' ? at : s === 'film' ? Math.round($('v').currentTime * 20) / 20 : 0;
@@ -167,6 +168,14 @@ function go(i) {
 $('prev').onclick = () => go(at - 1); $('next').onclick = () => go(at + 1);
 addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!k || !d || tab !== 'board' || e.target.matches('textarea, input') || e.altKey || e.metaKey || e.ctrlKey) return; e.preventDefault(); const f = e.target.closest?.('#shots'); go(at + k); if (f) $('shots').children[at].firstChild.focus({ preventScroll: true }); });
 { let p = null; $('img').addEventListener('touchstart', e => { const t = e.touches[0]; p = e.touches.length === 1 ? [t.clientX, t.clientY] : null; }, { passive: true }); $('img').addEventListener('touchend', e => { if (!p) return; const t = e.changedTouches[0], x = t.clientX - p[0], y = t.clientY - p[1]; p = null; if (Math.abs(x) > 44 && Math.abs(x) > 1.6 * Math.abs(y)) go(at + (x < 0 ? 1 : -1)); }, { passive: true }); }
+
+/* Mientras se anima: los planos aprobados pasan de a uno */
+let turnover = 0, frame = 0;
+function making() {
+  clearInterval(turnover); const on = !d.film && d.ok.board && !!d.board; $('making').hidden = !on; $('cut').hidden = !d.film; if (!on) return $('frames').replaceChildren();
+  const S = d.board.shots, put = () => { frame %= S.length; const i = el('img'); i.alt = S[frame].what || S[frame].title; $('frame-n').textContent = tr('Shot {0} of {1}', frame + 1, S.length); i.onload = () => { const old = [...$('frames').children].filter(x => x !== i); setTimeout(() => old.forEach(x => x.remove()), 900); }; i.src = S[frame].img; $('frames').append(i); };
+  $('mk-1').textContent = tr('We animate your {0} shots, with sound.', S.length); if (!$('frames').children.length) put(); if (tab === 'film' && !calm) turnover = setInterval(() => { if (!document.hidden) { frame++; put(); } }, 2800);
+}
 
 /* Film. El link del video vence a las 6 horas: se cambia solo si es otra versión o si ya venció */
 const v = $('v'), bar = $('s'), len = () => v.duration || 1; let born = 0;

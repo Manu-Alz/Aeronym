@@ -5,7 +5,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-80 -125 520 520'%3E%3Crect x='-80' y='-125' width='520' height='520' rx='110'/%3E%3Cpath fill='%23f4f5f7' d='M111 0H238V132H360V270H236V135H173L92 270H0V184Z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=swap">
-<link rel="stylesheet" href="../shared/base.css?v=74e20212"><link rel="stylesheet" href="room.css?v=492bca8e">
+<link rel="stylesheet" href="../shared/base.css?v=74e20212"><link rel="stylesheet" href="room.css?v=9335ae4a">
 </head><body>
 <header class="bar"><a class="logo" href="../" data-door="down" aria-label="Aeronym, back to the site"><svg data-lockup></svg></a><div class="acts"><p>Example room. What you do here stays on this device.</p><button class="out" type="button" id="reset" hidden>Start over</button><button class="lang" type="button" hidden></button></div></header>
 <main id="hello" hidden><div class="hello"><div class="tile" hidden><img alt=""></div><h1 id="hi"></h1><p id="hi-t"></p><p class="by">The Aeronym team</p><button class="skip" type="button" id="hi-go">Start</button></div></main>
@@ -33,7 +33,11 @@
   </div>
 
   <div class="stage" id="film" hidden>
-    <section class="review" aria-label="Film review">
+    <section class="review" id="making" aria-label="Your film in progress" hidden>
+      <div class="player"><div class="frames" id="frames"></div><p class="cap"><span>The shots you approved</span><span id="frame-n"></span></p></div>
+      <div class="notes next"><h2>What happens now</h2><ol><li id="mk-1"></li><li>The film opens on this page as soon as it is ready.</li><li>You watch it, leave a note at any second, and approve it.</li></ol></div>
+    </section>
+    <section class="review" id="cut" aria-label="Film review">
       <div class="player"><video id="v" playsinline preload="metadata" aria-label="Your film"></video>
         <div class="ctl"><button type="button" id="pp" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4 2.5v11l9-5.5z"/><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button>
           <div class="seek"><input id="s" type="range" min="0" max="1" step="0.05" value="0" aria-label="Position in the film"><div id="pins"></div></div><span id="t">0:00 / 0:00</span>
@@ -48,5 +52,5 @@
   <p class="oops" id="oops" role="alert"></p>
 </main>
 <dialog class="show" id="show" aria-labelledby="pt"><div id="screen"><video id="pv" playsinline preload="auto" aria-label="Your film"></video><div class="bill"><div class="tile" hidden><img alt=""></div><h2 id="pt"></h2><p id="pp-t"></p><div><button class="skip" type="button" id="pgo"></button><button class="back" type="button" id="pno"></button></div></div><button class="quit" type="button" id="quit">Close</button></div></dialog>
-<script src="../shared/lang.js?v=74f7b97a"></script><script src="../shared/logo.js?v=2ba942de"></script><script src="demo.js?v=05f8c007"></script><script src="room.js?v=246d448e"></script><script src="../shared/door.js?v=ba574a89"></script>
+<script src="../shared/lang.js?v=0613e3b6"></script><script src="../shared/logo.js?v=2ba942de"></script><script src="demo.js?v=05f8c007"></script><script src="room.js?v=7fec2c0c"></script><script src="../shared/door.js?v=ba574a89"></script>
 </body></html>

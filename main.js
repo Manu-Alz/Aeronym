@@ -1,5 +1,5 @@
 (() => {
-/* ---------- Cada pedido se guarda en la base privada de Aeronym (función studio de Supabase). El horario se elige en un calendario de Cal.com abierto dentro de la página, con su propio diseño ---------- */
+/* ---------- Cada pedido se guarda en la base privada de Aeronym (función studio de Supabase). El horario se elige en un calendario de Cal.com dibujado acá mismo; CALENDAR es usuario/evento de Cal.com ---------- */
 const CALENDAR = 'manualzugaray/30min', API = 'https://rzbsjlrdkwoqneimnqxp.supabase.co/functions/v1/studio';
 
 const root = document.documentElement, $ = i => document.getElementById(i), all = q => [...document.querySelectorAll(q)], still = matchMedia('(prefers-reduced-motion: reduce)').matches, cv = $('c'), q = $('q'), q2 = $('q2'), h2 = $('t3'), dlg = $('ask'), say = $('say');
@@ -20,53 +20,69 @@ all('[data-need]').forEach(b => b.onclick = () => { const k = b.dataset.need, on
 const touch = matchMedia('(pointer: coarse)').matches; let want = false, a = 0, from = null, fly = false, O = [0, 0, 1, 1];
 const show = el => {
   if (dlg.open) return; from = el; const b = el.getBoundingClientRect(); O = [b.left, b.top, b.width, b.height]; fly = el === $('f') && !!line();
-  dlg.showModal(); dlg.scrollTop = 0; Z = [0, 0, 1, 1]; measure(); want = true; pulse = 1;
+  dlg.showModal(); dlg.scrollTop = 0; if (!$('pick').hidden) fail ? go(0, true) : fresh(); Z = [0, 0, 1, 1]; measure(); want = true; pulse = 1;
   if (flat) { a = 1; dlg.classList.add('on'); } else { root.classList.add('held', 'asking'); shell(); }
-  (line() || matchMedia('(pointer:coarse)').matches ? h2 : q2).focus({ preventScroll: true });
+  ($('steps').hidden || line() || matchMedia('(pointer:coarse)').matches ? h2 : q2).focus({ preventScroll: true });
 };
 const hide = () => { want = false; if (from === $('f')) { const r = from.getBoundingClientRect(); O = [r.left, r.top, r.width, r.height]; } dlg.classList.remove('on'); if (flat) dlg.close(); };
 dlg.addEventListener('cancel', e => { e.preventDefault(); hide(); }); $('x').onclick = hide;
 dlg.addEventListener('close', () => { want = false; a = 0; dlg.classList.remove('on'); root.classList.remove('held', 'asking'); const b = from === $('f') ? (touch ? $('f').querySelector('.send') : q) : from;   // en el teléfono, un foco sin toque deja el campo activo pero sin teclado
   b?.focus({ preventScroll: true }); });
-{ const fits = () => dlg.scrollHeight <= dlg.clientHeight + 1 && !(window.visualViewport?.height < innerHeight - 120), stop = e => { if (fits()) e.preventDefault(); }; dlg.addEventListener('wheel', stop, { passive: false }); dlg.addEventListener('touchmove', stop, { passive: false }); // la página de atrás no se mueve
-  dlg.addEventListener('keydown', e => { if (/^(Page|Arrow(Up|Down)|Home|End)/.test(e.key) && !e.target.matches('input') && fits()) e.preventDefault(); }); }
+{ const fits = () => dlg.scrollHeight <= dlg.clientHeight + 1 && !(window.visualViewport?.height < innerHeight - 120), stop = e => { if (fits() && !e.target.closest('.hours')) e.preventDefault(); }; dlg.addEventListener('wheel', stop, { passive: false }); dlg.addEventListener('touchmove', stop, { passive: false }); // la página de atrás no se mueve
+  dlg.addEventListener('keydown', e => { if (/^(Page|Arrow(Up|Down)|Home|End)/.test(e.key) && !e.target.closest('input, .hours') && fits()) e.preventDefault(); }); }
 q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('f').requestSubmit(); } });
 $('f').addEventListener('submit', e => { e.preventDefault(); show($('f')); });
 document.addEventListener('click', e => { const l = e.target.closest('a'); if (l?.hash === '#contact') { e.preventDefault(); show(l); } });
 
-const text = B => B.map(([k, v]) => k + ': ' + v).join('\n');
 const ID = crypto.randomUUID(); let sending = false, booked = null, guest = {};
-/* ---------- Calendario: se carga recién cuando el pedido ya está guardado ---------- */
-const box = $('cal'); let made = '', late, cur, ready = false;
-const calsay = (t, link) => { $('calsay').textContent = t; if (link) { const l = document.createElement('a'); l.href = 'https://cal.com/' + CALENDAR; l.target = '_blank'; l.rel = 'noopener'; l.textContent = tr('Open it in a new tab'); $('calsay').append(l); } }, slow = () => calsay(tr('The calendar is taking longer than usual.'), true);
-const calApi = () => window.Cal ??= (() => { const C = function () { const a = arguments; if (a[0] === 'init' && typeof a[1] === 'string') { const f = C.ns[a[1]] = C.ns[a[1]] || function () { f.q.push(arguments); }; f.q = f.q || []; f.q.push(a); C.q.push(['initNamespace', a[1]]); } else C.q.push(a); }; C.loaded = true; C.ns = {}; C.q = []; const s = document.createElement('script'); s.src = 'https://app.cal.com/embed/embed.js'; s.onerror = () => { s.remove(); delete window.Cal; made = ''; if (box.open) slow(); }; document.head.append(s); return C; })();
-/* El marco del calendario nunca se oculta mientras carga (ver style.css): Chrome casi no ejecuta un marco oculto, y Cal.com lo oculta hasta que avisa que está listo. Si tarda, se ofrece abrirlo en otra pestaña y se sigue intentando */
-const calendar = (again = 0) => {
-  const key = JSON.stringify(guest) + lang(); if (made === key && ready) return; clearTimeout(late); late = setTimeout(() => { slow(); if (again < 3) { made = ''; calendar(again + 1); } }, 9000 + again * 5000); // si Cal.com se queda colgado, se vuelve a pedir solo
-  if (made === key) return; made = key; ready = false; if (!again) calsay(tr('Loading the calendar')); $('calbox').replaceChildren(); const C = calApi(), n = cur = 'call' + Date.now(); C('init', n, { origin: 'https://cal.com' }); const N = C.ns[n];
-  N('inline', { elementOrSelector: '#calbox', calLink: CALENDAR, config: { ...guest, theme: 'dark', layout: 'month_view' } }); N('ui', { theme: 'dark', hideEventTypeDetails: false, layout: 'month_view' });
-  N('on', { action: 'linkReady', callback: () => { if (made !== key || cur !== n) return; ready = true; clearTimeout(late); calsay(''); } }); N('on', { action: 'linkFailed', callback: () => { if (made === key && cur === n) slow(); } });
-  N('on', { action: 'bookingSuccessfulV2', callback: e => { booked = { at: e.detail?.data?.startTime }; brief(); if (box.open) box.close(); measure(); $('dh').focus({ preventScroll: true }); } });
+/* ---------- Calendario propio: los horarios libres vienen de Cal.com y la reserva se hace ahí, pero todo se ve y se elige dentro de la tarjeta ---------- */
+const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', [USER, EVENT] = CALENDAR.split('/'), MAX = 5, today = new Date();
+const months = [], iso = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'), first = (k, d = 1) => new Date(today.getFullYear(), today.getMonth() + k, d), cap = s => s.replace(/^./, c => c.toUpperCase());
+let mo = 0, day = '', slot = '', fail = '', note = '', busy = false;
+const calcom = async (path, version, opt = {}) => { const r = await fetch('https://api.cal.com/v2/' + path, { ...opt, headers: { 'cal-api-version': version, ...opt.headers }, signal: AbortSignal.timeout(opt.method ? 30000 : 9000) }), d = await r.json().catch(() => null); if (!r.ok || !d?.data) throw Object.assign(Error(d?.error?.message || 'HTTP ' + r.status), { status: r.status }); return d.data; };
+/* Un mes de horarios; si la conexión falla se vuelve a pedir solo, y a los dos minutos se considera viejo */
+const load = k => { const m = months[k]; if (m && Date.now() - m.at < 12e4) return m.ask; const n = months[k] = { at: Date.now(), days: m?.days }; return n.ask = (async () => { for (let i = 0; ; i++) try { const q = new URLSearchParams({ username: USER, eventTypeSlug: EVENT, start: iso(first(k, 0)), end: iso(first(k + 1, 2)), timeZone: ZONE }), d = await calcom('slots?' + q, '2024-09-04'), own = iso(first(k)).slice(0, 7); n.days = Object.fromEntries(Object.entries(d).filter(([x, s]) => x.startsWith(own) && s.length).map(([x, s]) => [x, s.map(y => y.start)])); return n.days; } catch (e) { if (i > 1) { if (months[k] === n) delete months[k]; throw e; } await new Promise(r => setTimeout(r, 700 * (i + 1))); } })(); };
+const free = k => Object.keys(months[k]?.days || {}).sort(), hour = s => new Date(s).toLocaleTimeString(lang(), { hour: 'numeric', minute: '2-digit' }), long = s => cap(new Date(s).toLocaleDateString(lang(), { weekday: 'long', day: 'numeric', month: 'long' }));
+const btn = (key, txt, on, go) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = key; b.textContent = txt; if (go) { b.setAttribute('aria-pressed', on); b.onclick = go; } else b.disabled = true; return b; };
+const paint = () => {
+  if ($('pick').hidden) return; const k = document.activeElement?.dataset?.k, D = months[mo]?.days, start = lang() === 'es' ? 1 : 0, at0 = first(mo), n = first(mo + 1, 0).getDate(), H = D?.[day] || [];
+  $('fail').hidden = !fail; $('cal').hidden = $('fix').hidden = !!fail; $('failsay').textContent = fail && tr(fail, guest.email);
+  $('mon').textContent = cap(at0.toLocaleDateString(lang(), { month: 'long' })) + ' ' + at0.getFullYear(); $('prev').disabled = mo <= 0 || busy; $('nxt').disabled = mo >= MAX || busy; $('cal').classList.toggle('wait', !D); $('cal').classList.toggle('busy', busy);
+  $('wk').replaceChildren(...Array.from({ length: 7 }, (_, i) => { const s = document.createElement('span'); s.textContent = cap(new Date(2023, 0, 1 + start + i).toLocaleDateString(lang(), { weekday: 'short' })).slice(0, lang() === 'es' ? 2 : 3); return s; }));
+  $('dd').replaceChildren(...Array.from({ length: n }, (_, i) => { const x = iso(first(mo, i + 1)), b = btn(x, i + 1, x === day, D?.[x] && !busy && (() => { day = x; slot = note = ''; paint(); $('hh').scrollTop = 0; })); b.setAttribute('aria-label', long(first(mo, i + 1))); if (!i) b.style.gridColumnStart = (at0.getDay() - start + 7) % 7 + 1; return b; }));
+  if ($('hh').dataset.day !== day + lang()) { $('hh').dataset.day = day + lang(); $('hh').classList.remove('in'); void $('hh').offsetWidth; $('hh').classList.add('in'); }
+  const top = $('hh').scrollTop; $('hh').replaceChildren(...(D ? H.map(s => btn(s, hour(s), s === slot, !busy && (() => { slot = s; note = ''; paint(); }))) : Array.from({ length: 6 }, () => btn('', '')))); $('hh').scrollTop = top;
+  $('slot').textContent = slot ? long(slot) + ', ' + hour(slot) : day ? long(day + 'T12:00') : D ? tr('No free times this month') : tr('Loading the calendar');
+  $('zone').textContent = note ? tr(note, guest.email) : tr('{0} time', ZONE.split('/').pop().replace(/_/g, ' ')); $('zone').className = note ? 'err' : ''; $('book').disabled = !slot || busy; $('book').textContent = tr(busy ? 'Booking' : 'Book this time');
+  if (k) [...$('pick').querySelectorAll('[data-k]')].find(b => b.dataset.k === k && !b.disabled)?.focus({ preventScroll: true }); measure();
 };
-box.addEventListener('close', () => clearTimeout(late)); $('time').onclick = () => { box.showModal(); if (!ready && $('calsay').textContent) calsay(tr('Loading the calendar')); calendar(); }; $('cx').onclick = () => box.close(); box.addEventListener('click', e => { if (e.target === box) box.close(); });
+/* Abre en el primer día con lugar: a fin de mes, eso ya es el mes que viene */
+const go = async (k, seek) => { mo = k; day = slot = fail = ''; paint(); try { await load(k); while (seek && !free(mo).length && mo < 3) { if (mo !== k) return; await load(++k); mo = k; } if (mo !== k) return; day = free(k)[0] || ''; if (seek && !day) fail = 'There are no free times right now. We have your request and will write to {0} to set up the call.'; else if (k < MAX) load(k + 1).catch(() => {}); } catch { if (mo === k) fail = 'The calendar did not load. We have your request and will write to {0} to set up the call.'; } paint(); };
+/* Vuelve a pedir los horarios sin perder lo elegido, salvo que ya no esté libre */
+const fresh = async () => { const k = mo; try { await load(k); } catch { return; } if (k !== mo) return; if (!months[k].days[day]) day = free(k)[0] || ''; if (!months[k].days[day]?.includes(slot)) slot = ''; paint(); };
+$('prev').onclick = () => go(mo - 1); $('nxt').onclick = () => go(mo + 1); $('retry').onclick = () => go(0, true); $('other').href = 'https://cal.com/' + CALENDAR;
+$('book').onclick = async () => {
+  if (!slot || busy) return; const s = slot; busy = true; note = ''; paint();
+  try { const d = await calcom('bookings', '2024-08-13', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start: new Date(s).toISOString(), username: USER, eventTypeSlug: EVENT, attendee: { name: guest.name, email: guest.email, timeZone: ZONE, language: lang() }, bookingFieldsResponses: { notes: guest.notes } }) }); booked = { at: d.start || s }; busy = false; brief(); view('done'); $('dh').focus({ preventScroll: true }); pulse = 1; }
+  catch (e) { delete months[mo]; await fresh(); const gone = !slot; note = gone ? e.status === 400 || e.status === 409 ? 'That time was just taken. Pick another one.' : 'We could not confirm it. Check {0}: if there is no invitation, pick another time.' : 'It was not booked. Try again in a moment.'; busy = false; paint(); }
+};
+const view = id => { for (const x of ['steps', 'pick', 'done']) $(x).hidden = x !== id; measure(); };
 $('b').addEventListener('submit', async e => {
   e.preventDefault(); if (sending) return; const name = $('n').value.trim(), mail = $('m').value.trim(), miss = (t, el, mark) => { tell(tr(t), true); if (mark) el.setAttribute('aria-invalid', 'true'); el.focus(); };
   if (!line()) return miss('Tell us what you are launching.', q2, true); if (!need.size) return miss('Choose what you need.', $('need').firstElementChild); if (!when) return miss('Choose when you launch.', $('when').firstElementChild);
   if (!name) return miss('Add your name.', $('n'), true); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return miss('Add an email we can reply to.', $('m'), true);
-  brief = () => { const B = [['Launching', line()], ['Needs', [...need].map(k => tr(k)).join(', ')], ['Launch', month(when, true)], ['Name', name], ['Email', mail]].map(([k, v]) => [tr(k), v]);
-    $('sum').replaceChildren(...B.flatMap(([k, v]) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; return [a, b]; }));
-    $('next').textContent = !CALENDAR ? tr('We will write to {0} to set up the call.', mail) : !booked ? tr('One step left: pick a time for the call.') : booked.at ? tr('{0}. The details are on their way to {1}.', new Date(booked.at).toLocaleString(lang(), { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).replace(/^./, c => c.toUpperCase()), mail) : tr('The details are on their way to {0}.', mail);
-    $('dh').textContent = tr(booked ? 'Your call is booked' : 'We have your request'); if (CALENDAR) { $('copy').hidden = true; $('time').hidden = $('edit').hidden = !!booked; } guest = { name, email: mail, notes: text(B.slice(0, 3)) }; };
+  brief = () => { const N = [['Launching', line()], ['Needs', [...need].map(k => tr(k)).join(', ')], ['Launch', month(when, true)]].map(([k, v]) => [tr(k), v]), at = booked && new Date(booked.at);
+    if (at) { $('sum').replaceChildren(...[[tr('Call'), long(at) + ', ' + hour(at)], ...N].flatMap(([k, v]) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; return [a, b]; })); $('next').textContent = tr('The invitation is on its way to {0}.', mail); }
+    guest = { name, email: mail, notes: N.map(([k, v]) => k + ': ' + v).join('\n') }; };
   brief();
-  sending = true; $('go').disabled = true; tell(tr('Sending'));
+  sending = true; $('go').disabled = true; tell(tr('Sending')); load(0).catch(() => {}); if (today.getDate() > 20) load(1).catch(() => {});   // los horarios se piden mientras se envía
   try { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ do: 'ask', id: ID, launching: line(), needs: [...need], launch: month(when, true), name, email: mail, lang: lang() }), signal: AbortSignal.timeout(20000) }); if (!r.ok) throw Error(); }
   catch { return tell(tr('We could not send it. Nothing you wrote was lost: try again in a moment.'), true); } finally { sending = false; $('go').disabled = false; }
-  tell(); if (!dlg.open) return; $('steps').hidden = true; $('done').hidden = false; $('steps').style.display = 'none'; $('dh').focus({ preventScroll: true }); pulse = 1; measure(); if (CALENDAR) calApi();
+  tell(); if (!dlg.open) return; view('pick'); $('ph').focus({ preventScroll: true }); pulse = 1; go(0, true);
 });
-$('edit').onclick = () => { $('done').hidden = true; $('steps').hidden = false; $('steps').style.display = ''; tell(); q2.focus({ preventScroll: true }); measure(); };
-$('copy').onclick = async () => { const L = [...$('sum').children], B = []; for (let i = 0; i < L.length; i += 2) B.push([L[i].textContent, L[i + 1].textContent]); try { await navigator.clipboard.writeText(text(B)); $('copy').textContent = tr('Copied'); } catch { $('copy').textContent = tr('Could not copy'); } setTimeout(() => $('copy').textContent = tr('Copy request'), 1800); };
-const lead = () => { if (CALENDAR) $('lead').firstChild.data = tr('Answer this and pick a time for the call. We only use your details for that.') + ' '; }; lead();
-addEventListener('lang', () => { lead(); q.placeholder = ASK(); tell(); title(); brief?.(); $('copy').textContent = tr('Copy request'); });
+$('edit').onclick = () => { view('steps'); tell(); q2.focus({ preventScroll: true }); };
+const lead = () => { $('lead').firstChild.data = tr('Answer this and pick a time for the call. We only use your details for that.') + ' '; }; lead();
+addEventListener('lang', () => { lead(); q.placeholder = ASK(); tell(); title(); brief?.(); paint(); });
 
 const EX = ['A payroll app for restaurants', 'An AI notetaker for doctors', 'A bank account for freelancers', 'Series A news, out in three weeks'];
 if (!still) { let e = 0, n = 0, d = 1; setTimeout(function tick() { if (dlg.open) { n = 0; d = 1; q.placeholder = ASK(); } else if (document.activeElement !== q && !q.value) { const s = tr(EX[e]); n += d; q.placeholder = n > 0 ? s.slice(0, n) : ASK(); if (d > 0 && n >= s.length) { d = -2; return setTimeout(tick, 2200); } if (n <= 0) { d = 1; n = 0; e = (e + 1) % EX.length; return setTimeout(tick, 500); } } else q.placeholder = ASK(); setTimeout(tick, d > 0 ? 46 : 18); }, 5200); }

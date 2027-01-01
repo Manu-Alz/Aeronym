@@ -23,6 +23,7 @@ const LINKS = new Map(), steady = o => { for (const k in o) { const u = o[k]; if
 const SEEN = 'aeronym-seen', views = {}; try { Object.assign(views, JSON.parse(localStorage.getItem(SEEN))); } catch {}
 const who = () => demo ? 'demo' : user, seen = k => !!views[who()]?.includes(k), saw = k => { if (seen(k)) return; (views[who()] ||= []).push(k); try { localStorage.setItem(SEEN, JSON.stringify(views)); } catch {} };
 
+const hold = () => ['v', 'w'].forEach(i => $(i)?.pause());
 /* Entrada */
 async function open(quiet) {
   if (!token) return door();
@@ -31,7 +32,7 @@ async function open(quiet) {
 /* Entrada con proyecto y contraseña */
 let hint = '', see = () => {}; const bad = (t, i) => { hint = t; $('err').textContent = tr(t); if (i) { i.setAttribute('aria-invalid', 'true'); i.focus(); } };
 function door(why = '') {
-  d = null; wrong = ''; $('v').pause(); $('v').removeAttribute('src'); src = ''; at = 0; sure = ''; here(); $('hello').hidden = $('room').hidden = $('wait').hidden = $('out').hidden = true; $('door').hidden = false; Opening.show({}); document.title = tr('Launch room: Aeronym');
+  d = null; wrong = ''; hold(); $('v').removeAttribute('src'); src = ''; kept = ''; at = 0; sure = ''; here(); $('hello').hidden = $('room').hidden = $('wait').hidden = $('out').hidden = true; $('door').hidden = false; Opening.show({}); document.title = tr('Launch room: Aeronym');
   $('user').value = user; $('pass').value = ''; bad(why); if (matchMedia('(pointer:fine)').matches) (user ? $('pass') : $('user')).focus();
 }
 function leave(why) { const k = keys(); delete k[user]; keep(k); token = ''; door(why); }
@@ -49,7 +50,7 @@ $('in').onsubmit = async e => {
 $('out').onclick = () => { call({ do: 'logout' }).catch(() => {}); leave(''); };
 }
 function shut(code) {
-  wrong = code; here(); $('hello').hidden = $('room').hidden = $('door').hidden = true; $('wait').hidden = false; $('v').pause(); Opening.drop();
+  wrong = code; here(); $('hello').hidden = $('room').hidden = $('door').hidden = true; $('wait').hidden = false; hold(); Opening.drop();
   $('wt').textContent = tr('We could not open your room'); $('wp').textContent = tr(WHY[code] || 'Something failed on our side. Try again in a moment.'); $('again').hidden = false;
 }
 if (!demo) $('again').onclick = () => { $('again').hidden = true; $('wt').textContent = tr('Opening your room'); $('wp').textContent = ''; open(); };
@@ -163,28 +164,30 @@ function kit() {
   $('posts').replaceChildren(...k.posts.map(p => { const li = el('li'), top = el('div'), b = el('button', tr('Copy')), w = el('span', '', 'say'); w.setAttribute('aria-live', 'polite'); b.type = 'button'; b.setAttribute('aria-describedby', 'post-' + p.name.replace(/\W/g, '')); b.onclick = () => copy(p.t, b); w.append(b); const h = el('h3', p.name); h.id = 'post-' + p.name.replace(/\W/g, ''); top.append(h, w); li.append(top, el('p', p.t)); return li; }));
   $('days').replaceChildren(...k.days.map(x => { const li = el('li'), t = el('time', day(x.on, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase())); t.dateTime = x.on; li.append(t, el('p', x.t)); return li; }));
 }
-function visit(s) { if (s === 'film' && d.skip) return act({ do: 'skip' }, () => { tab = 'film'; }); if (s !== 'film') $('v').pause(); if (s !== 'live') $('lv').pause(); tab = s; sure = ''; draw(); $(s).classList.remove('swap'); void $(s).offsetWidth; $(s).classList.add('swap'); premiere(); }
+function visit(s) { if (s === 'film' && d.skip) return act({ do: 'skip' }, () => { tab = 'film'; }); if (s !== 'film') hold(); if (s !== 'live') $('lv').pause(); tab = s; sure = ''; draw(); $(s).classList.remove('swap'); void $(s).offsetWidth; $(s).classList.add('swap'); premiere(); }
 
 /* Comentarios y aprobación, iguales en los tres pasos */
-const spot = s => s === 'board' ? at : s === 'film' ? Math.round($('v').currentTime * 20) / 20 : 0;
-const tag = n => n.step === 'board' ? tr('Shot {0}', n.at + 1) : mm(n.at), ask = s => s === 'board' ? tr('Comment on shot {0}', at + 1) : s === 'film' ? tr('Note at {0}', mm($('v').currentTime)) : tr('Comment on the brief');
+const spot = s => s === 'board' ? at : s === 'film' ? Math.round(lead().currentTime * 20) / 20 : 0;
+const tag = n => n.step === 'board' ? tr('Shot {0}', n.at + 1) : mm(n.at), ask = s => s === 'board' ? tr('Comment on shot {0}', at + 1) : s === 'film' ? tr('Note at {0}', mm(lead().currentTime)) : tr('Comment on the brief');
 const APPROVE = { brief: ['Approve the brief', 'We start the storyboard with this.'], board: ['Approve the storyboard', 'We start animating with these shots.'], film: ['Approve this film', 'We close this version and prepare your final files.'] };
-let turns = 0;
+let turns = 0, kept = '';   // kept: la nota a medio escribir mientras se mira una versión anterior
 async function act(body, after) { if (busy) return; busy = true; turns++; document.querySelectorAll('.notes button').forEach(b => b.disabled = true); try { const x = await call(body); busy = false; turns++; after?.(); take(x); return true; } catch (e) { busy = false; sure = ''; if (e.message === 'changed') await open(true); else if (e.message === 'signin') return leave('Your session ended. Sign in again.'); if (!d) return; draw(); oops(e.message); } }
 function panel(box) {
-  const s = box.dataset.step; if (!d[s]) return; const done = d.ok[s], v = d[s].version, draft = box.querySelector('textarea')?.value || '', typing = box.contains(document.activeElement) && document.activeElement.matches('textarea');
-  const top = el('div', '', 'notes-top'), list = el('ul', '', 'list' + (s === 'board' ? ' by-shot' : '')); top.append(el('h2', tr(s === 'film' ? 'Notes' : 'Comments')), el('span', tr('Version {0}', v)));
+  const s = box.dataset.step; if (!d[s]) return; const done = d.ok[s], v = d[s].version, past = s === 'film' && old(), field = box.querySelector('textarea'), draft = field ? field.value : s === 'film' ? kept : '', typing = box.contains(document.activeElement) && document.activeElement.matches('textarea'); if (s === 'film') kept = past ? draft : '';
+  const top = el('div', '', 'notes-top'), list = el('ul', '', 'list' + (s === 'board' ? ' by-shot' : '')); top.append(el('h2', tr(s === 'film' ? 'Notes' : 'Comments')), el('span', tr('Version {0}', past ? cut : v)));
   list.append(...mine(s).sort((a, b) => s === 'brief' ? 0 : a.at - b.at).map(n => {
     const li = el('li', '', n.done_in ? 'done' : ''), b = el('button', '', s === 'brief' ? 'plain' : ''); li.dataset.id = n.id; b.type = 'button'; if (s === 'brief') b.disabled = true; else b.append(el('time', tag(n)));
-    b.append(el('span', n.body)); if (n.reply) { const r = el('em'); r.append(el('b', 'Aeronym'), n.reply); b.append(r); } b.append(el('small', n.done_in ? n.done_in > (n.version || 0) ? tr('Done in version {0}', n.done_in) : tr('Done') : tr('Sent to the team'))); b.onclick = () => { if (s === 'board') { go(n.at); $('img').scrollIntoView({ block: 'nearest' }); } else { $('v').pause(); $('v').currentTime = n.at; } }; li.append(b);
+    b.append(el('span', n.body)); if (n.reply) { const r = el('em'); r.append(el('b', 'Aeronym'), n.reply); b.append(r); } b.append(el('small', n.done_in ? n.done_in > (n.version || 0) ? tr('Done in version {0}', n.done_in) : tr('Done') : tr('Sent to the team'))); b.onclick = () => { if (s === 'board') { go(n.at); $('img').scrollIntoView({ block: 'nearest' }); } else { hold(); lead().currentTime = n.at; } }; li.append(b);
+    if (s === 'film' && n.done_in && older().some(p => p.version === n.version)) { const x = el('button', tr('Before and after'), 'del both'); x.type = 'button'; x.setAttribute('aria-label', tr('Before and after: {0}', n.body)); x.onclick = () => { show(n.version, true, n.at); $('cut').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }; li.classList.add('two'); li.append(x); }
     if (!n.done_in && !done) { const x = el('button', tr('Remove'), 'del'); x.type = 'button'; x.setAttribute('aria-label', tr('Remove comment: {0}', n.body)); x.onclick = () => act({ do: 'remove', id: n.id }); li.append(x); } return li;
   }));
   if (!list.children.length) { const li = el('li'); li.append(el('p', tr(done ? 'No comments.' : s === 'film' ? 'No notes yet. Play the film and stop where something should change.' : 'No comments yet.'), 'none')); list.append(li); }
-  const out = [top, list], old = box.querySelector('.nf'), stays = typing && !done && old?.dataset.v === String(v) ? old : null;
+  const out = [top, list], form = box.querySelector('.nf'), stays = typing && !done && !past && form?.dataset.v === String(v) ? form : null;
   if (done) out.push(el('p', tr('Approved. To change something, write to us.'), 'agreed'));
+  else if (past) { const b = el('button', tr('Back to version {0}', v), 'ok'); b.type = 'button'; b.onclick = () => show(0, false); out.push(el('p', tr('This is version {0}. Notes and approval go on version {1}.', cut, v), 'sure'), b); }
   else {
     const f = el('form', '', 'nf'), l = el('label', ask(s)), row = el('div'), i = el('textarea'), b = el('button', tr('Add')); i.id = 'in-' + s; l.htmlFor = i.id; l.id = 'lb-' + s; i.maxLength = 500; i.rows = 1; i.enterKeyHint = 'send'; i.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } }; i.placeholder = tr('What should change here?'); i.value = draft; b.type = 'submit'; row.append(i, b); f.append(l, row); f.dataset.v = v;
-    if (s === 'film') i.onfocus = () => $('v').pause();
+    if (s === 'film') i.onfocus = hold;
     f.onsubmit = e => { e.preventDefault(); const body = i.value.trim(); if (!body) return i.focus(); act({ do: 'note', step: s, version: v, at: spot(s), body }, () => { i.value = ''; }).then(ok => { if (ok) $('in-' + s)?.focus({ preventScroll: true }); }); }; out.push(stays || f);
     const [name, then] = APPROVE[s];
     if (sure === s) { const p = el('p', tr(then), 'sure'), g = el('div', '', 'pair'), no = el('button', tr('Not yet'), 'back'), yes = el('button', tr('Yes, approve'), 'ok'); no.type = yes.type = 'button'; if (pending(s)) p.textContent = tr('You left comments that we have not worked on yet. If you approve now, this version stays as it is.'); no.onclick = () => { sure = ''; panel(box); box.querySelector('.ok').focus(); }; yes.onclick = () => { act({ do: 'approve', step: s, version: v }, () => { sure = ''; if (s === 'film') tab = 'files'; }).then(ok => { if (ok) $('room').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); }); }; g.append(no, yes); out.push(p, g); }
@@ -216,15 +219,32 @@ function making() {
 }
 
 /* Film. El link del video vence a las 6 horas: se cambia solo si es otra versión o si ya venció */
-const v = $('v'), bar = $('s'), len = () => v.duration || 1; let born = 0;
-function reel() { const k = d.film.key + d.film.version; if (src !== k || Date.now() - born > 5 * 36e5) { const t = src === k ? v.currentTime : 0; src = k; born = Date.now(); v.src = d.film.video; v.poster = d.film.poster || ''; if (t) v.currentTime = t; } pins(); tick(); }
-const pins = () => $('pins').replaceChildren(...mine('film').map(n => { const i = el('i', '', n.done_in ? 'done' : ''); i.style.left = Math.min(1, n.at / len()) * 100 + '%'; return i; }));
-function tick() { const t = v.currentTime; bar.max = len(); bar.value = t; bar.style.setProperty('--p', t / len()); const T = v.duration || 0; bar.setAttribute('aria-valuetext', tr('{0} of {1}', mm(t), mm(T))); $('t').textContent = mm(t) + ' / ' + mm(T); const l = $('lb-film'); if (l) l.textContent = ask('film'); }
-$('fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : v.requestFullscreen ? v.requestFullscreen().catch(() => {}) : v.webkitEnterFullscreen?.();
-$('pp').onclick = v.onclick = () => v.paused ? v.play().catch(() => {}) : v.pause();
-v.onplay = v.onpause = () => { $('pp').parentElement.classList.toggle('playing', !v.paused); $('pp').setAttribute('aria-label', tr(v.paused ? 'Play' : 'Pause')); (function f() { tick(); if (!v.paused) requestAnimationFrame(f); })(); };
-if (demo) v.oncontextmenu = e => e.preventDefault(); v.ontimeupdate = v.onseeked = tick; v.onloadedmetadata = () => { tick(); pins(); }; bar.oninput = () => { v.currentTime = +bar.value; };
+const v = $('v'), bar = $('s'), len = () => lead().duration || 1; let born = 0;
+/* Versiones del film. Las anteriores quedan: se cambia de una a otra en el mismo segundo, o se ven dos a la vez. v es siempre la última; w, una anterior, que se carga recién cuando se pide. cut = versión anterior elegida (0 = la última); side = las dos a la vez */
+const screen = el('div', '', 'screen'), w = el('video'), picker = el('div', '', 'cuts'); v.before(screen); screen.append(w, v, el('p'), el('p')); w.id = 'w'; w.playsInline = true; w.preload = 'auto'; v.closest('.player').append(picker); picker.hidden = true;
+let cut = 0, side = false, untie = null; const older = () => d?.film?.past || [], old = () => !!cut && !side, lead = () => old() ? w : v;
+function show(n, both, t) {
+  const from = lead(), run = !from.paused && t === undefined, sec = t ?? from.currentTime, was = old(); from.pause(); untie?.(); untie = null; side = both; cut = n; const P = older().find(p => p.version === n); if (!P) cut = side = 0;
+  if (P && w.dataset.k !== P.key) { w.dataset.k = P.key; w.dataset.at = Date.now(); w.poster = P.poster || ''; w.src = P.video; } w.muted = !!side; const to = lead(), seek = () => { if (Math.abs(to.currentTime - sec) > .03) to.currentTime = Math.min(sec, to.duration || sec); };
+  if (side) uncover(); if (to.readyState) seek(); else if (sec) to.addEventListener('loadedmetadata', seek, { once: true }); if (side) untie = twin(v, w); if (run) to.play().catch(() => {});
+  versions(); pins(); tick(); if (was !== old() || t === undefined) panel(document.querySelector('.notes[data-step=film]'));
+}
+/* El selector: está solo si hay más de una versión */
+function versions() {
+  const L = older(), V = d.film.version, S = v.closest('.player'); S.dataset.view = side ? 'side' : cut ? 'old' : 'new'; picker.hidden = !L.length; if (!L.length) return; const on = picker.contains(document.activeElement) ? document.activeElement.dataset.n : '';
+  const one = n => { const b = el('button', tr('Version {0}', n)); b.type = 'button'; b.dataset.n = n; b.setAttribute('aria-pressed', n === V ? !cut : cut === n); b.onclick = () => show(n === V ? 0 : n, side && n !== V); return b; }, g = el('div'), c = el('button', tr('Compare'), 'both'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', tr('Versions of the film')); g.append(...[...L].reverse().map(p => one(p.version)), one(V));
+  c.type = 'button'; c.dataset.n = 'both'; c.setAttribute('aria-pressed', !!side); c.onclick = () => side ? show(0, false) : show(cut || L[0].version, true); picker.replaceChildren(g, c); const p = g.querySelector('[aria-pressed=true]').getBoundingClientRect(), z = g.getBoundingClientRect(); if (p.right > z.right || p.left < z.left) g.scrollLeft += p.right - z.right; if (on) picker.querySelector(`[data-n="${on}"]`)?.focus({ preventScroll: true });
+  const [a, b] = screen.querySelectorAll('p'); a.textContent = side ? tr('Version {0}', cut) : ''; b.textContent = side ? tr('Version {0}, the latest', V) : ''; v.setAttribute('aria-label', tr('Version {0}', V)); w.setAttribute('aria-label', tr('Version {0}', cut)); $('fs').hidden = !!side && !document.fullscreenEnabled;
+}
+function reel() { const k = d.film.key + d.film.version; if (src !== k || Date.now() - born > 5 * 36e5) { if (src !== k) { w.pause(); untie?.(); untie = null; cut = 0; side = false; delete w.dataset.k; w.removeAttribute('src'); } const t = src === k ? v.currentTime : 0; src = k; born = Date.now(); v.src = d.film.video; v.poster = d.film.poster || ''; if (t) v.currentTime = t; } versions(); pins(); tick(); }
+const pins = () => $('pins').replaceChildren(...mine('film').filter(n => !old() || n.version === cut).map(n => { const i = el('i', '', n.done_in ? 'done' : ''); i.style.left = Math.min(1, n.at / len()) * 100 + '%'; return i; }));
+function tick() { const v = lead(), t = v.currentTime; bar.max = len(); bar.value = t; bar.style.setProperty('--p', t / len()); const T = v.duration || 0; bar.setAttribute('aria-valuetext', tr('{0} of {1}', mm(t), mm(T))); $('t').textContent = mm(t) + ' / ' + mm(T); const l = $('lb-film'); if (l) l.textContent = ask('film'); }
+$('fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : lead().requestFullscreen ? (side ? screen : lead()).requestFullscreen().catch(() => {}) : lead().webkitEnterFullscreen?.();
+$('pp').onclick = v.onclick = w.onclick = () => lead().paused ? lead().play().catch(() => {}) : lead().pause();
+v.onplay = v.onpause = w.onplay = w.onpause = () => { const on = !lead().paused; $('pp').parentElement.classList.toggle('playing', on); $('pp').setAttribute('aria-label', tr(on ? 'Pause' : 'Play')); (function f() { tick(); if (!lead().paused) requestAnimationFrame(f); })(); };
+if (demo) v.oncontextmenu = e => e.preventDefault(); v.ontimeupdate = v.onseeked = w.ontimeupdate = w.onseeked = tick; v.onloadedmetadata = w.onloadedmetadata = () => { tick(); pins(); }; bar.oninput = () => { lead().currentTime = +bar.value; };
 v.onerror = () => { if (v.getAttribute('src') && Date.now() - born > 6e4) { born = 0; LINKS.clear(); open(true); } };
+w.onerror = () => { if (w.getAttribute('src') && Date.now() - w.dataset.at > 6e4) { show(0, false); delete w.dataset.k; LINKS.clear(); open(true); } };
 
 /* La llegada del film: la primera vez que se abre cada versión, la tapa dice que está y un botón la arranca con sonido, ahí mismo. Al terminar invita a dejar las notas. En el ejemplo va solo el botón */
 const print = () => 'film:' + d.film.key + ':' + d.film.version, came = $('came'); let end = false;
@@ -237,12 +257,12 @@ function premiere(arrives) { if (!d?.film || tab !== 'film' || $('room').hidden)
 const uncover = () => { if (came.hidden || !d?.film) return; saw(print()); came.hidden = true; };
 came.onclick = () => { if (end) v.currentTime = 0; v.play().catch(() => {}); if (document.activeElement === document.body) $('pp').focus({ preventScroll: true }); };
 if ($('came-no')) $('came-no').onclick = e => { e.stopPropagation(); uncover(); const i = $('in-film'); i?.focus({ preventScroll: true }); i?.closest('.nf').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); };
-v.addEventListener('play', uncover); v.addEventListener('seeking', uncover); v.addEventListener('ended', () => cover(true)); addEventListener('lang', () => { if (d?.film && !came.hidden) cover(end); });
+v.addEventListener('play', uncover); v.addEventListener('seeking', uncover); v.addEventListener('ended', () => { if (!cut) cover(true); }); addEventListener('lang', () => { if (d?.film && !came.hidden) cover(end); });
 
 /* La sala se pone al día sola: con la página a la vista pregunta cada pocos segundos si hay algo nuevo (cada minuto si nadie la está usando) y solo entonces trae todo */
 let looked = 0, used = Date.now(), looking = false;
 async function look() {
-  if (demo || !d || busy || looking || wrong || document.hidden || $('room').hidden || $('room').inert || Opening.busy || !v.paused) return; looking = true; looked = Date.now(); const t = token;
+  if (demo || !d || busy || looking || wrong || document.hidden || $('room').hidden || $('room').inert || Opening.busy || !lead().paused) return; looking = true; looked = Date.now(); const t = token;
   try { const x = await call({ do: 'check' }); if (t !== token || !d || busy || x.stamp === d.stamp && Date.now() - got < 3 * 36e5) return; const was = d; await open(true); if (d && d !== was && t === token) arrived(was); }
   catch (e) { if (e.message === 'signin' && t === token && d) leave('Your session ended. Sign in again.'); } finally { looking = false; }
 }

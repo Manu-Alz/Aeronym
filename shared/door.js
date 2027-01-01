@@ -8,7 +8,8 @@ const from = window.DOOR = root.classList.contains('door') ? root.dataset.door :
 
 function build(covered) {
   layer?.remove(); layer = document.createElement('div'); layer.className = 'slats'; layer.setAttribute('aria-hidden', 'true');
-  const n = innerWidth < 760 ? 9 : 22; for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.style.left = i / n * 100 + '%'; s.style.width = `calc(${100 / n}% + 1px)`; s.style.transform = `translateY(${covered ? COVER : LOW + 200}vh)`; layer.append(s); }
+  // cada columna empieza y termina en un píxel entero de la pantalla y pisa 4 de la siguiente: con fracciones se veía la página por las uniones
+  const n = innerWidth < 760 ? 9 : 22, d = devicePixelRatio || 1, W = Math.ceil(innerWidth * d), x = i => Math.round(i / n * W) / d; for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.style.left = x(i) + 'px'; s.style.width = x(i + 1) - x(i) + 4 / d + 'px'; s.style.transform = `translateY(${covered ? COVER : LOW + 200}vh)`; layer.append(s); }
   const at = document.querySelector('header .logo svg').getBoundingClientRect(), l = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   l.setAttribute('viewBox', '0 0 2000 272'); l.innerHTML = `<path d="${LOGO.mark}"/><path fill-rule="evenodd" d="${LOGO.letters.join('')}"/>`; l.style.cssText = `left:${at.left}px;top:${at.top}px;width:${at.width}px`; layer.append(l); document.body.append(layer);
 }

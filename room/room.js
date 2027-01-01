@@ -125,6 +125,7 @@ function draw() {
   const jump = d.skip ? 'skip' : next !== tab && can(next) ? next : ''; $('jump').hidden = !jump; if (jump) { $('jump').textContent = tr(jump === 'skip' ? 'Skip ahead: see the film' : GO[jump]); $('jump').onclick = () => visit(jump === 'skip' ? 'film' : jump); }
   for (const s of [...ORDER, 'files']) $(s).hidden = s !== tab;
   $('items').replaceChildren(...(d.brief?.items || []).map(i => { const g = el('div'); g.append(el('dt', i.h), el('dd', i.t)); return g; }));
+  if (d.brief?.file?.url) { const g = el('div'), dd = el('dd'), a = el('a', tr('Open the document')); a.href = d.brief.file.url; a.target = '_blank'; a.rel = 'noopener'; dd.append(a); g.append(el('dt', d.brief.file.name), dd); $('items').append(g); }
   if (d.board) { shots(); go(Math.min(at, d.board.shots.length - 1)); } if (d.film) reel(); making();
   document.querySelectorAll('.notes').forEach(panel);
   $('fp').hidden = d.ok.film; $('fp').textContent = tr('Downloads open when you approve the film.');

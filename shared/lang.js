@@ -56,7 +56,7 @@ const ES = {
   'Your turn: review the storyboard.': 'Te toca: revisá el storyboard.', 'Comment on any shot. We only start animating once you approve.': 'Comentá cualquier plano. Recién empezamos a animar cuando aprobás.', 
   'Your turn: review the film.': 'Te toca: revisá el film.', 
   '{0} of {1}': '{0} de {1}', 'Note at {0}': 'Nota en {0}', 'Sent to the team': 'Enviado al equipo', 'Remove': 'Quitar', 'Remove comment: {0}': 'Quitar comentario: {0}',
-  'Shot {0}': 'Plano {0}', 'Shot {0}: {1}': 'Plano {0}: {1}', 'Shot {0} of {1}': 'Plano {0} de {1}', 'Sound: {0}': 'Sonido: {0}', 'Comment on shot {0}': 'Comentario sobre el plano {0}', 
+  'Shot {0}': 'Plano {0}', 'Shot {0}: {1}': 'Plano {0}: {1}', 'Shot {0} of {1}': 'Plano {0} de {1}', 'Open the document': 'Abrir el documento', 'Sound: {0}': 'Sonido: {0}', 'Comment on shot {0}': 'Comentario sobre el plano {0}', 
   'Let the eye look around before it blinks.': 'Que el ojo mire alrededor antes de parpadear.', 'Hold the logo a little longer at the end.': 'Dejen el logo un poco más al final.', 'Show more screens, and change them faster.': 'Muestren más pantallas y cámbienlas más rápido.', 'Go closer. The eye should fill the frame.': 'Más cerca. El ojo tiene que llenar el cuadro.',
   'Enter': 'Entrar',
   'The Aeronym team': 'El equipo de Aeronym',

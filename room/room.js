@@ -31,7 +31,7 @@ async function open(quiet) {
 /* Entrada con proyecto y contraseña */
 let hint = '', see = () => {}; const bad = (t, i) => { hint = t; $('err').textContent = tr(t); if (i) { i.setAttribute('aria-invalid', 'true'); i.focus(); } };
 function door(why = '') {
-  d = null; wrong = ''; $('v').pause(); $('v').removeAttribute('src'); src = ''; at = 0; sure = ''; if ($('show')?.open) $('show').close(); here(); $('hello').hidden = $('room').hidden = $('wait').hidden = $('out').hidden = true; $('door').hidden = false; Opening.show({}); document.title = tr('Launch room: Aeronym');
+  d = null; wrong = ''; $('v').pause(); $('v').removeAttribute('src'); src = ''; at = 0; sure = ''; here(); $('hello').hidden = $('room').hidden = $('wait').hidden = $('out').hidden = true; $('door').hidden = false; Opening.show({}); document.title = tr('Launch room: Aeronym');
   $('user').value = user; $('pass').value = ''; bad(why); if (matchMedia('(pointer:fine)').matches) (user ? $('pass') : $('user')).focus();
 }
 function leave(why) { const k = keys(); delete k[user]; keep(k); token = ''; door(why); }
@@ -53,7 +53,7 @@ function shut(code) {
   $('wt').textContent = tr('We could not open your room'); $('wp').textContent = tr(WHY[code] || 'Something failed on our side. Try again in a moment.'); $('again').hidden = false;
 }
 if (!demo) $('again').onclick = () => { $('again').hidden = true; $('wt').textContent = tr('Opening your room'); $('wp').textContent = ''; open(); };
-function take(x) { const first = !d, came = !d?.film && !!x.film; if (sure && d?.[sure]?.version !== x[sure]?.version) sure = ''; d = steady(x); got = Date.now(); wrong = ''; if (first) { try { if (!localStorage.getItem('aeronym-lang') && d.lang !== lang()) document.querySelector('.lang').click(); } catch {} tab = turn(); } if (!can(tab)) tab = turn(); const hi = !!d.welcome && !seen('hello'); if ($('out')) $('out').hidden = false; if (!hi && (Opening.busy || Opening.on && !$('door')?.hidden)) { draw(); if (!Opening.busy) pass($('door'), true); return; } for (const i of ['wait', 'door']) if ($(i)) $(i).hidden = true; $('hello').hidden = !hi; here(); $('room').hidden = hi; draw(); if (hi) { Opening.show(scenes()); return ahead(); } if (first || came) premiere(came && !first); }
+function take(x) { const first = !d, new1 = !d?.film && !!x.film, other = !!d?.film && !!x.film && (d.film.key !== x.film.key || d.film.version !== x.film.version); if (sure && d?.[sure]?.version !== x[sure]?.version) sure = ''; d = steady(x); got = Date.now(); wrong = ''; if (first) { try { if (!localStorage.getItem('aeronym-lang') && d.lang !== lang()) document.querySelector('.lang').click(); } catch {} tab = turn(); } if (!can(tab)) tab = turn(); const hi = !!d.welcome && !seen('hello'); if ($('out')) $('out').hidden = false; if (!hi && (Opening.busy || Opening.on && !$('door')?.hidden)) { draw(); if (!Opening.busy) pass($('door'), true); return; } for (const i of ['wait', 'door']) if ($(i)) $(i).hidden = true; $('hello').hidden = !hi; here(); $('room').hidden = hi; draw(); if (hi) { Opening.show(scenes()); return ahead(); } if (first || new1 || other) premiere(new1 && !first); }
 /* Qué se ve en la entrada: en el ejemplo, los planos del film; en la sala de un cliente, los films de Aeronym y una pantalla con su nombre y el color de su logo */
 const scenes = () => demo ? { shots: d.board.shots } : { name: d.client, logo: d.logo };
 /* La sala ya armada debajo de la bienvenida, sin que se vea ni se pueda tocar: así no hay que esperarla al llegar */
@@ -65,11 +65,11 @@ async function pass(from, short) {
   if (d.board) { const i = new Image(); i.src = d.board.shots[at].img; i.decode().catch(() => {}); }
   await Opening.enter(short); from.inert = false; gone?.cancel(); if (!d) return; from.hidden = true; here(); $('room').hidden = false; draw(); reveal();
 }
-/* El estreno, si hay, espera a que el cuadro llegue */
+/* Al llegar, el film aparece en su lugar y recién ahí dice que está listo */
 async function reveal() {
-  const root = document.documentElement, big = $('show') && d.film && tab === 'film' && !d.ok.film && !seen(print()), to = big ? null : tab === 'board' ? $('img') : tab === 'brief' ? document.querySelector('#brief .player') : tab === 'film' ? d.film ? v : $('frames') : null;
+  const root = document.documentElement, to = tab === 'board' ? $('img') : tab === 'brief' ? document.querySelector('#brief .player') : tab === 'film' ? d.film ? v : $('frames') : null;
   scrollTo(0, 0); await Opening.land(to, tab === 'board' ? d.board.shots[at].img : tab === 'film' && !d.film ? d.board.shots[0].img : tab === 'film' ? d.film.poster : null); root.classList.remove('landing');
-  if (!d || $('room').hidden) return; premiere(); if (!$('show')?.open) $('tabs').querySelector('[aria-current=page]')?.focus({ preventScroll: true });
+  if (!d || $('room').hidden) return; premiere(); $('tabs').querySelector('[aria-current=page]')?.focus({ preventScroll: true });
 }
 $('hi-go').onclick = () => { if (seen('hello')) return; saw('hello'); pass($('hello')); };
 
@@ -223,33 +223,23 @@ v.onplay = v.onpause = () => { $('pp').parentElement.classList.toggle('playing',
 if (demo) v.oncontextmenu = e => e.preventDefault(); v.ontimeupdate = v.onseeked = tick; v.onloadedmetadata = () => { tick(); pins(); }; bar.oninput = () => { v.currentTime = +bar.value; };
 v.onerror = () => { if (v.getAttribute('src') && Date.now() - born > 6e4) { born = 0; LINKS.clear(); open(true); } };
 
-/* Estreno: la primera vez que se abre cada versión del film */
-const print = () => 'film:' + d.film.key + ':' + d.film.version; let premiere = () => {};
-/* En el ejemplo, el film en su lugar y nada más: la tapa y un botón que lo arranca con sonido */
-if ($('came')) {
-  const c = $('came'); let end = false; const ask = again => { end = again; $('came-go').lastChild.textContent = tr(again ? 'Watch again' : 'Play with sound'); c.hidden = false; }, done = () => { if (c.hidden || !d?.film) return; saw(print()); c.hidden = true; };
-  premiere = arrives => { if (!d?.film || tab !== 'film' || $('room').hidden) return; if (!d.ok.film && !seen(print())) { ask(false); if (arrives) c.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); } else if (!end) c.hidden = true; };
-  c.onclick = () => { if (end) v.currentTime = 0; v.play().catch(() => {}); };
-  v.addEventListener('play', done); v.addEventListener('seeking', done); v.addEventListener('ended', () => ask(true)); addEventListener('lang', () => { if (!c.hidden) ask(end); });
+/* La llegada del film: la primera vez que se abre cada versión, la tapa dice que está y un botón la arranca con sonido, ahí mismo. Al terminar invita a dejar las notas. En el ejemplo va solo el botón */
+const print = () => 'film:' + d.film.key + ':' + d.film.version, came = $('came'); let end = false;
+function cover(again) {
+  end = again; $('came-go').lastChild.textContent = tr(again ? 'Watch again' : 'Play with sound'); came.hidden = false; if (!$('came-t')) return;
+  const V = d.film.version, n = V > 1 ? mine('film').filter(x => x.done_in === V).length : 0, asks = again && !d.ok.film; came.classList.toggle('over', again); $('came-no').hidden = !asks;
+  $('came-t').textContent = again ? asks ? tr('What do you think?') : '' : V > 1 ? tr('Version {0} is ready.', V) : tr('Your film is ready.'); $('came-p').textContent = again || !n ? '' : tr(n === 1 ? 'We worked on your note.' : 'We worked on {0} of your notes.', n);
 }
-/* En las salas de clientes, a pantalla completa. Las notas vienen después */
-if ($('show')) {
-const show = $('show'), pv = $('pv'); let part = '', idle, reel1 = '';
-const BILL = { wait: () => [d.film.version > 1 ? tr('Version {0} is ready.', d.film.version) : tr('Your film is ready.'), tr('Turn your sound on.'), 'Watch it', 'Not now'], pause: () => [tr('Paused'), '', 'Continue', 'Go to the notes'], end: () => [tr('What do you think?'), tr('Watch it as many times as you want, and leave a note wherever something should change.'), 'Leave my notes', 'Watch again'] };
-function bill(s) { part = show.dataset.s = s; if (s === 'on') return stir(); const [t, p, yes, no] = BILL[s](); $('pt').textContent = t; $('pp-t').textContent = p; $('pgo').textContent = tr(yes); $('pno').textContent = tr(no); $('pgo').focus({ preventScroll: true }); }
-premiere = () => { if (!d?.film || tab !== 'film' || d.ok.film || $('room').hidden || show.open || !show.showModal || seen(print())) return; v.pause(); reel1 = print(); pv.src = d.film.video; show.showModal(); bill('wait'); };
-function roll(from) { saw(reel1); if (from === 0) pv.currentTime = 0; bill('on'); pv.play().catch(() => { if (show.open) bill('pause'); }); }
-const stir = () => { show.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => show.classList.add('idle'), 2200); };
-$('pgo').onclick = () => { if (part === 'end') return show.close(); if (part === 'wait' && !document.fullscreenElement) $('screen').requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {}); roll(); };
-$('pno').onclick = () => part === 'end' ? roll(0) : show.close(); $('quit').onclick = () => show.close(); show.onpointermove = show.onkeydown = stir;
-pv.onclick = () => pv.paused ? roll() : pv.pause(); pv.onpause = () => { if (show.open && part === 'on' && !pv.ended) bill('pause'); }; pv.onended = () => bill('end'); pv.onerror = () => { if (!show.open || !pv.getAttribute('src')) return; show.close(); oops('server'); };
-show.onclose = () => { saw(reel1); pv.pause(); pv.removeAttribute('src'); pv.load(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (!$('room').hidden) $('pp').focus({ preventScroll: true }); };
-}
+function premiere(arrives) { if (!d?.film || tab !== 'film' || $('room').hidden) return; if (!d.ok.film && !seen(print())) { cover(false); if (arrives) came.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); } else if (!end) came.hidden = true; }
+const uncover = () => { if (came.hidden || !d?.film) return; saw(print()); came.hidden = true; };
+came.onclick = () => { if (end) v.currentTime = 0; v.play().catch(() => {}); if (document.activeElement === document.body) $('pp').focus({ preventScroll: true }); };
+if ($('came-no')) $('came-no').onclick = e => { e.stopPropagation(); uncover(); const i = $('in-film'); i?.focus({ preventScroll: true }); i?.closest('.nf').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); };
+v.addEventListener('play', uncover); v.addEventListener('seeking', uncover); v.addEventListener('ended', () => cover(true)); addEventListener('lang', () => { if (d?.film && !came.hidden) cover(end); });
 
 /* La sala se pone al día sola: con la página a la vista pregunta cada pocos segundos si hay algo nuevo (cada minuto si nadie la está usando) y solo entonces trae todo */
 let looked = 0, used = Date.now(), looking = false;
 async function look() {
-  if (demo || !d || busy || looking || wrong || document.hidden || $('room').hidden || $('room').inert || Opening.busy) return; looking = true; looked = Date.now(); const t = token;
+  if (demo || !d || busy || looking || wrong || document.hidden || $('room').hidden || $('room').inert || Opening.busy || !v.paused) return; looking = true; looked = Date.now(); const t = token;
   try { const x = await call({ do: 'check' }); if (t !== token || !d || busy || x.stamp === d.stamp && Date.now() - got < 3 * 36e5) return; const was = d; await open(true); if (d && d !== was && t === token) arrived(was); }
   catch (e) { if (e.message === 'signin' && t === token && d) leave('Your session ended. Sign in again.'); } finally { looking = false; }
 }
@@ -257,7 +247,8 @@ async function look() {
 function arrived(was) {
   const old = new Map(was.notes.map(n => [n.id, n.reply])), R = d.notes.filter(n => n.reply && old.has(n.id) && old.get(n.id) !== n.reply), s = ORDER.find(k => d[k] && d[k].version !== was[k]?.version), see = go => { const b = el('button', tr('See it')); b.type = 'button'; b.onclick = () => { $('oops').textContent = ''; go(); }; return b; };
   if (d.live && !was.live) return tip(tr('Your launch is out.'), see(() => { visit('live'); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }));
-  if (s) return s === 'film' && $('show')?.open ? null : tip(tr({ brief: 'The new brief is here.', board: 'The new storyboard is here.', film: 'The new film is here.' }[s]), see(() => { visit(s); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); })); if (!R.length) return;
+  if (s === 'film' && tab === 'film') { const r = v.getBoundingClientRect(); if (r.bottom > 120 && r.top < innerHeight - 120) return; }
+  if (s) return tip(tr({ brief: 'The new brief is here.', board: 'The new storyboard is here.', film: 'The new film is here.' }[s]), see(() => { visit(s); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); })); if (!R.length) return;
   for (const n of R) if (!calm) document.querySelector(`.list [data-id="${n.id}"] em`)?.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
   const n = R[R.length - 1]; tip(tr(R.length > 1 ? 'We answered your comments.' : 'We answered your comment.'), see(() => { if (tab !== n.step) visit(n.step); if (n.step === 'board') go(n.at); document.querySelector(`.list [data-id="${n.id}"]`)?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); }));
 }

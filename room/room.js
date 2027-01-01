@@ -29,7 +29,7 @@ async function open(quiet) {
 /* Entrada con proyecto y contraseña */
 let hint = '', see = () => {}; const bad = (t, i) => { hint = t; $('err').textContent = tr(t); if (i) { i.setAttribute('aria-invalid', 'true'); i.focus(); } };
 function door(why = '') {
-  d = null; wrong = ''; $('v').pause(); $('v').removeAttribute('src'); src = ''; at = 0; sure = ''; if ($('show').open) $('show').close(); $('hello').hidden = $('room').hidden = $('wait').hidden = $('out').hidden = true; $('door').hidden = false; Curtain.close(); document.title = tr('Launch room: Aeronym');
+  d = null; wrong = ''; $('v').pause(); $('v').removeAttribute('src'); src = ''; at = 0; sure = ''; if ($('show').open) $('show').close(); $('hello').hidden = $('room').hidden = $('wait').hidden = $('out').hidden = true; $('door').hidden = false; Ring.show(STUDIO); document.title = tr('Launch room: Aeronym');
   $('user').value = user; $('pass').value = ''; bad(why); if (matchMedia('(pointer:fine)').matches) (user ? $('pass') : $('user')).focus();
 }
 function leave(why) { const k = keys(); delete k[user]; keep(k); token = ''; door(why); }
@@ -47,14 +47,26 @@ $('in').onsubmit = async e => {
 $('out').onclick = () => { call({ do: 'logout' }).catch(() => {}); leave(''); };
 }
 function shut(code) {
-  wrong = code; $('hello').hidden = $('room').hidden = $('door').hidden = true; $('wait').hidden = false; $('v').pause(); Curtain.close();
+  wrong = code; $('hello').hidden = $('room').hidden = $('door').hidden = true; $('wait').hidden = false; $('v').pause(); Ring.drop();
   $('wt').textContent = tr('We could not open your room'); $('wp').textContent = tr(WHY[code] || 'Something failed on our side. Try again in a moment.'); $('again').hidden = false;
 }
 if (!demo) $('again').onclick = () => { $('again').hidden = true; $('wt').textContent = tr('Opening your room'); $('wp').textContent = ''; open(); };
-function take(x) { const first = !d, came = !d?.film && !!x.film; d = x; got = Date.now(); wrong = ''; if (first) { try { if (!localStorage.getItem('aeronym-lang') && d.lang !== lang()) document.querySelector('.lang').click(); } catch {} tab = turn(); } if (!can(tab)) tab = turn(); for (const i of ['wait', 'door']) if ($(i)) $(i).hidden = true; const hi = !!d.welcome && !seen('hello'); $('hello').hidden = !hi; $('room').hidden = hi; if (hi) Curtain.close(); if ($('out')) $('out').hidden = false; draw(); if (!hi && Curtain.on) return reveal(); if (first || came) premiere(); }
-/* Se abre el telón y aparece el proyecto. El estreno, si hay, espera a que termine */
-async function reveal() { $('room').classList.add('enters'); scrollTo(0, 0); await Curtain.open(); if (!d || $('room').hidden) return; premiere(); if (!$('show').open) $('tabs').querySelector('[aria-current=page]')?.focus({ preventScroll: true }); }
-$('hi-go').onclick = async () => { if (seen('hello')) return; saw('hello'); if (!calm) await $('hello').animate({ opacity: [1, 0], transform: ['none', 'scale(.985)'] }, { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished; $('hello').hidden = true; for (const a of $('hello').getAnimations()) a.cancel(); $('room').hidden = false; draw(); reveal(); };
+function take(x) { const first = !d, came = !d?.film && !!x.film; d = x; got = Date.now(); wrong = ''; if (first) { try { if (!localStorage.getItem('aeronym-lang') && d.lang !== lang()) document.querySelector('.lang').click(); } catch {} tab = turn(); } if (!can(tab)) tab = turn(); const hi = !!d.welcome && !seen('hello'); if ($('out')) $('out').hidden = false; if (!hi && (Ring.busy || Ring.on && !$('door')?.hidden)) { draw(); if (!Ring.busy) pass($('door'), true); return; } for (const i of ['wait', 'door']) if ($(i)) $(i).hidden = true; $('hello').hidden = !hi; $('room').hidden = hi; draw(); if (hi) return Ring.show(scenes()); if (first || came) premiere(); }
+/* Qué lleva el anillo de la entrada: trabajo del estudio antes de saber quién es; después, los planos del proyecto o, si todavía no hay, las letras de su nombre */
+const STUDIO = { form: true, shots: [1, 6, 12, 3, 14, 4, 10, 5, 8, 15, 11, 16].map(n => '../img/board/' + String(n).padStart(2, '0')).map(p => ({ img: p + '.webp', thumb: p + '-s.webp' })) };
+const scenes = () => d.board ? { shots: d.board.shots } : { name: d.client, logo: d.logo };
+/* Entrar: el texto se va, la cámara se mete en el anillo y el cuadro que queda adelante viaja a su lugar mientras aparece la sala */
+async function pass(from, short) {
+  const t = from.firstElementChild, me = d; if (!calm) await t.animate({ opacity: [1, 0], transform: ['none', 'scale(.96)'] }, { duration: 280, easing: 'ease-in', fill: 'forwards' }).finished; from.style.visibility = 'hidden'; for (const a of t.getAnimations()) a.cancel(); document.activeElement?.blur();
+  await Ring.enter(short); from.style.visibility = ''; if (!d) return; from.hidden = true; $('room').hidden = false; draw(); reveal();
+}
+/* El estreno, si hay, espera a que el cuadro llegue */
+async function reveal() {
+  const root = document.documentElement, big = d.film && tab === 'film' && !d.ok.film && !seen(print()), to = big ? null : tab === 'board' ? $('img') : tab === 'brief' ? document.querySelector('#brief .player') : tab === 'film' ? d.film ? v : $('frames') : null;
+  scrollTo(0, 0); await Ring.land(to, tab === 'board' ? d.board.shots[at].img : tab === 'film' && !d.film ? d.board.shots[0].img : tab === 'film' ? d.film.poster : null); root.classList.remove('landing');
+  if (!d || $('room').hidden) return; premiere(); if (!$('show').open) $('tabs').querySelector('[aria-current=page]')?.focus({ preventScroll: true });
+}
+$('hi-go').onclick = () => { if (seen('hello')) return; saw('hello'); pass($('hello')); };
 
 /* En qué paso está el proyecto */
 /* Film se abre apenas se aprueba el storyboard: mientras no está, muestra los planos aprobados y qué sigue */

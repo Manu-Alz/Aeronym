@@ -58,7 +58,7 @@ const ES = {
   '{0} of {1}': '{0} de {1}', 'Note at {0}': 'Nota en {0}', 'Sent to the team': 'Enviado al equipo', 'Remove': 'Quitar', 'Remove comment: {0}': 'Quitar comentario: {0}',
   'Shot {0}': 'Plano {0}', 'Shot {0}: {1}': 'Plano {0}: {1}', 'Shot {0} of {1}': 'Plano {0} de {1}', 'Sound: {0}': 'Sonido: {0}', 'Comment on shot {0}': 'Comentario sobre el plano {0}', 
   'Let the eye look around before it blinks.': 'Que el ojo mire alrededor antes de parpadear.', 'Hold the logo a little longer at the end.': 'Dejen el logo un poco más al final.', 'Show more screens, and change them faster.': 'Muestren más pantallas y cámbienlas más rápido.', 'Go closer. The eye should fill the frame.': 'Más cerca. El ojo tiene que llenar el cuadro.',
-  'Start': 'Empezar',
+  'Enter': 'Entrar',
   'The Aeronym team': 'El equipo de Aeronym',
   'Welcome, {0}.': 'Te damos la bienvenida, {0}.',
   'This is a launch room.': 'Esta es una sala de lanzamiento.',

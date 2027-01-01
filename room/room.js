@@ -75,7 +75,7 @@ $('hi-go').onclick = () => { if (seen('hello')) return; saw('hello'); pass($('he
 
 /* En qué paso está el proyecto */
 /* Film se abre apenas se aprueba el storyboard: mientras no está, muestra los planos aprobados y qué sigue */
-const can = s => s === 'live' ? !!d.live : s === 'files' ? d.files.length > 0 : !!d[s] || s === 'film' && d.ok.board;
+const can = s => s === 'live' ? !!d.live : s === 'files' ? d.files.length > 0 || d.ok.film : !!d[s] || s === 'film' && d.ok.board;
 const turn = () => { if (d.live) return 'live'; for (const s of ORDER) if (d[s] && !d.ok[s]) return s; if (d.ok.film) return 'files'; if (d.ok.board) return 'film'; return ORDER.filter(s => d[s]).pop() || 'brief'; };
 const mine = s => d.notes.filter(n => n.step === s), pending = s => mine(s).filter(n => !n.done_in).length;
 const day = (s, o = { day: 'numeric', month: 'short' }) => new Date(s + 'T12:00:00').toLocaleDateString(lang(), o);
@@ -84,7 +84,7 @@ function status() {
   const date = k => { const p = d.plan.find(x => x.k === k); return p && day(p.to, { day: 'numeric', month: 'long' }); };
   const many = (s, one, more) => tr(pending(s) === 1 ? one : more, pending(s)), ready = (s, w) => pending(s) ? many(s, `{0} ${w} for us to work on.`, `{0} ${w}s for us to work on.`) : null;
   const more = tr('Add as many as you need. We answer here and upload the next version.');
-  const over = ['live', tr('Your launch is out.'), tr(d.unpaid ? 'Your files open here as soon as the payment arrives.' : 'Your files stay here for whenever you need them.')]; if (d.live && ORDER.every(s => !d[s] || d.ok[s])) return over;
+  const over = ['live', tr('Your launch is out.'), tr(d.unpaid ? 'Your files open here as soon as the payment arrives.' : !d.files.length ? 'We are preparing your final files. They appear here on their own.' : 'Your files stay here for whenever you need them.')]; if (d.live && ORDER.every(s => !d[s] || d.ok[s])) return over;
   if (!d.brief) return ['brief', tr('We are writing your brief.'), date('brief') ? tr('You will see it here by {0}.', date('brief')) : ''];
   if (!d.ok.brief) return ['brief', ready('brief', 'comment') || tr('Your turn: read the brief.'), pending('brief') ? more : tr('It says what we are making and for whom. Approve it, or tell us what to change.')];
   if (!d.board) return ['board', tr('We are drawing your storyboard.'), date('board') ? tr('You will see it here by {0}.', date('board')) : ''];
@@ -92,13 +92,14 @@ function status() {
   if (!d.film) return ['film', tr('We are making your film.'), d.skip ? tr('A real one takes a few days. Here you can open it now.') : date('film') ? tr('You will see it here by {0}.', date('film')) : ''];
   if (!d.ok.film) return ['review', ready('film', 'note') || tr('Your turn: review the film.'), pending('film') ? more : tr('Play it, stop anywhere and leave a note at that second.')];
   if (d.unpaid) return ['files', tr('Film approved.'), tr('Your files open here as soon as the payment arrives.')];
+  if (!d.files.length) return ['files', tr('Film approved.'), tr('We are preparing your final files. They appear here on their own.')];
   return ['files', tr('Your files are ready.'), tr('Final versions, ready to post.')];
 }
 
 /* Barra de pasos: dice cómo va el proyecto y también lleva a cada parte. La revisión del film es parte del paso Film */
 const STEPS = [...ORDER, 'files', 'live'], plan = k => d.plan.find(p => p.k === k), CHECK = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="m5 9.4 2.7 2.7L13 6.6"/></svg>';
 const dates = s => { const a = plan(s), z = (s === 'film' && plan('review')) || a; return !a ? '' : a.from === z.to ? day(a.from) : tr('{0} to {1}', day(a.from), day(z.to)); };
-const stand = (s, now) => s === 'live' ? d.live ? ['done', 'Out'] : ['', ''] : s === 'files' ? !d.ok.film ? ['', ''] : d.unpaid ? ['work', 'After payment'] : ['done', 'Ready'] : d.ok[s] ? ['done', 'Approved'] : d[s] ? pending(s) ? ['work', 'We are on it'] : ['yours', 'Your turn'] : s === 'film' && d.skip ? ['yours', 'See it now'] : now === s ? ['work', 'In progress'] : ['', ''];
+const stand = (s, now) => s === 'live' ? d.live ? ['done', 'Out'] : ['', ''] : s === 'files' ? !d.ok.film ? ['', ''] : d.unpaid ? ['work', 'After payment'] : d.files.length ? ['done', 'Ready'] : ['work', 'We are on it'] : d.ok[s] ? ['done', 'Approved'] : d[s] ? pending(s) ? ['work', 'We are on it'] : ['yours', 'Your turn'] : s === 'film' && d.skip ? ['yours', 'See it now'] : now === s ? ['work', 'In progress'] : ['', ''];
 /* Paso cerrado: un cartel explica por qué y lleva a donde se abre, al pasar el mouse, con el foco o al tocar */
 const LOCK = { board: ['The storyboard is not open yet.', 'Approve the brief and we start drawing it.', 'We are drawing it now.'], film: ['The film is not open yet.', 'Approve the storyboard and we start animating it.'], files: ['Your files are not here yet.', 'They open when you approve the film.'], live: ['Your launch is not out yet.', 'It opens the day your project goes out.'] };
 let tipped = '', pinned = false;
@@ -132,7 +133,9 @@ function draw() {
   if (d.board) { shots(); go(Math.min(at, d.board.shots.length - 1)); } if (d.film) reel(); making();
   document.querySelectorAll('.notes').forEach(panel);
   $('fp').hidden = d.ok.film; $('fp').textContent = tr('Downloads open when you approve the film.');
-  $('list').replaceChildren(...d.files.map(f => { const li = el('li'), p = el('div', '', 'pic' + (f.qr ? ' qr' : '')), a = f.tap ? el('button', tr(f.tap === 'film' ? 'Open film' : 'Download')) : el('a', f.url ? f.go || tr('Download') : tr(d.ok.film ? 'After payment' : 'After approval')); if (f.pic) { const i = el('img'); i.onload = () => p.classList.toggle('wide', !f.qr && i.naturalWidth / i.naturalHeight > 1.6); i.src = f.pic; i.alt = f.alt || ''; p.append(i); } if (f.tap) { a.type = 'button'; a.setAttribute('aria-live', 'polite'); a.onclick = () => { if (f.tap === 'film') { visit('film'); return scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); } a.textContent = tr('In your own room, this downloads.'); clearTimeout(a.t); a.t = setTimeout(() => a.textContent = tr('Download'), 2600); }; } else if (f.url) { a.href = f.url; if (f.save) a.download = f.save; if (f.go) { a.target = '_blank'; a.rel = 'noopener'; } a.setAttribute('aria-label', a.textContent + ': ' + f.name); } else { a.setAttribute('role', 'link'); a.setAttribute('aria-disabled', 'true'); } li.append(p, el('h3', f.name), el('p', f.detail), a); return li; }));
+  /* Film aprobado y todavía sin archivos: se ve el film mientras los preparamos */
+  const wait = () => { const li = el('li', '', 'wait'), i = el('img'), t = el('div'), b = el('button', tr('Watch the film'), 'back'); i.src = d.film.poster; i.alt = ''; b.type = 'button'; b.onclick = () => { visit('film'); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }; t.append(el('h3', tr('The film you approved')), el('p', tr('You can watch it here whenever you want.')), b); li.append(i, t); return [li]; };
+  $('list').replaceChildren(...!d.files.length && d.ok.film && d.film ? wait() : d.files.map(f => { const li = el('li'), p = el('div', '', 'pic' + (f.qr ? ' qr' : '')), a = f.tap ? el('button', tr(f.tap === 'film' ? 'Open film' : 'Download')) : el('a', f.url ? f.go || tr('Download') : tr(d.ok.film ? 'After payment' : 'After approval')); if (f.pic) { const i = el('img'); i.onload = () => p.classList.toggle('wide', !f.qr && i.naturalWidth / i.naturalHeight > 1.6); i.src = f.pic; i.alt = f.alt || ''; p.append(i); } if (f.tap) { a.type = 'button'; a.setAttribute('aria-live', 'polite'); a.onclick = () => { if (f.tap === 'film') { visit('film'); return scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); } a.textContent = tr('In your own room, this downloads.'); clearTimeout(a.t); a.t = setTimeout(() => a.textContent = tr('Download'), 2600); }; } else if (f.url) { a.href = f.url; if (f.save) a.download = f.save; if (f.go) { a.target = '_blank'; a.rel = 'noopener'; } a.setAttribute('aria-label', a.textContent + ': ' + f.name); } else { a.setAttribute('role', 'link'); a.setAttribute('aria-disabled', 'true'); } li.append(p, el('h3', f.name), el('p', f.detail), a); return li; }));
   kit(); launched(); demo?.drawn?.(d);
 }
 /* Lanzamiento: se abre cuando el equipo lo marca como publicado. El film terminado, el recorrido del proyecto y lo que queda para usar */
@@ -247,6 +250,7 @@ async function look() {
 function arrived(was) {
   const old = new Map(was.notes.map(n => [n.id, n.reply])), R = d.notes.filter(n => n.reply && old.has(n.id) && old.get(n.id) !== n.reply), s = ORDER.find(k => d[k] && d[k].version !== was[k]?.version), see = go => { const b = el('button', tr('See it')); b.type = 'button'; b.onclick = () => { $('oops').textContent = ''; go(); }; return b; };
   if (d.live && !was.live) return tip(tr('Your launch is out.'), see(() => { visit('live'); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }));
+  if (d.files.some(f => f.url) && !was.files.some(f => f.url)) { if (tab !== 'files') tip(tr('Your files are ready.'), see(() => { visit('files'); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); })); return; }
   if (s === 'film' && tab === 'film') { const r = v.getBoundingClientRect(); if (r.bottom > 120 && r.top < innerHeight - 120) return; }
   if (s) return tip(tr({ brief: 'The new brief is here.', board: 'The new storyboard is here.', film: 'The new film is here.' }[s]), see(() => { visit(s); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); })); if (!R.length) return;
   for (const n of R) if (!calm) document.querySelector(`.list [data-id="${n.id}"] em`)?.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });

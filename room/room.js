@@ -84,6 +84,7 @@ function status() {
   const date = k => { const p = d.plan.find(x => x.k === k); return p && day(p.to, { day: 'numeric', month: 'long' }); };
   const many = (s, one, more) => tr(pending(s) === 1 ? one : more, pending(s)), ready = (s, w) => pending(s) ? many(s, `{0} ${w} for us to work on.`, `{0} ${w}s for us to work on.`) : null;
   const more = tr('Add as many as you need. We answer here and upload the next version.');
+  const over = ['live', tr('Your launch is out.'), tr(d.unpaid ? 'Your files open here as soon as the payment arrives.' : 'Your files stay here for whenever you need them.')]; if (d.live && ORDER.every(s => !d[s] || d.ok[s])) return over;
   if (!d.brief) return ['brief', tr('We are writing your brief.'), date('brief') ? tr('You will see it here by {0}.', date('brief')) : ''];
   if (!d.ok.brief) return ['brief', ready('brief', 'comment') || tr('Your turn: read the brief.'), pending('brief') ? more : tr('It says what we are making and for whom. Approve it, or tell us what to change.')];
   if (!d.board) return ['board', tr('We are drawing your storyboard.'), date('board') ? tr('You will see it here by {0}.', date('board')) : ''];
@@ -91,8 +92,7 @@ function status() {
   if (!d.film) return ['film', tr('We are making your film.'), d.skip ? tr('A real one takes a few days. Here you can open it now.') : date('film') ? tr('You will see it here by {0}.', date('film')) : ''];
   if (!d.ok.film) return ['review', ready('film', 'note') || tr('Your turn: review the film.'), pending('film') ? more : tr('Play it, stop anywhere and leave a note at that second.')];
   if (d.unpaid) return ['files', tr('Film approved.'), tr('Your files open here as soon as the payment arrives.')];
-  if (!d.live) return ['files', tr('Your files are ready.'), tr('Final versions, ready to post.')];
-  return ['live', tr('Your launch is out.'), tr('Your files stay here for whenever you need them.')];
+  return ['files', tr('Your files are ready.'), tr('Final versions, ready to post.')];
 }
 
 /* Barra de pasos: dice cómo va el proyecto y también lleva a cada parte. La revisión del film es parte del paso Film */
@@ -142,7 +142,7 @@ function launched() {
   $('out-on').textContent = out ? tr('It went out on {0}.', lang() === 'es' ? day(out, long).replace(',', '') : day(out, long)) : tr('Your launch is out.'); $('to-kit').hidden = !d.kit; $('to-files').hidden = !d.files.length;
   const from = S.brief ? iso(S.brief) : plan('brief')?.from, n = from && out ? Math.round((new Date(out + 'T12:00:00') - new Date(from + 'T12:00:00')) / 864e5) : 0; $('trip').textContent = n > 0 ? many(n, 'One day from the brief to the launch.', '{0} days from the brief to the launch.') : '';
   const row = (s, on, text) => { const li = el('li'), b = el(s === 'live' ? 'div' : 'button'), m = el('i', '', 'mark'); m.innerHTML = CHECK; b.append(m, el('b', tr(s === 'files' ? 'Files' : NAMES[s])), el('time', on ? day(on) : ''), el('span', text)); if (s !== 'live') { b.type = 'button'; b.onclick = () => visit(s); } li.append(b); return li; };
-  $('story').replaceChildren(...ORDER.filter(s => d[s] && d.ok[s]).map(s => row(s, S[s] && iso(S[s]), [many(d[s].version, 'Approved in the first version', 'Approved in version {0}'), mine(s).length ? many(mine(s).length, 'with 1 comment from you', 'with {0} comments from you') : ''].filter(Boolean).join(', '))), ...(d.files.length ? [row('files', S.files && iso(S.files), many(d.files.length, '1 file ready to use', '{0} files ready to use'))] : []), row('live', out, tr('Out')));
+  $('story').replaceChildren(...ORDER.filter(s => d[s] && d.ok[s]).map(s => row(s, S[s] && iso(S[s]), [many(d[s].version, 'Approved in the first version', 'Approved in version {0}'), mine(s).length ? many(mine(s).length, 'with 1 comment from you', 'with {0} comments from you') : ''].filter(Boolean).join(', '))), ...(d.files.length && !d.unpaid ? [row('files', S.files && iso(S.files), many(d.files.length, '1 file ready to use', '{0} files ready to use'))] : []), row('live', out, tr('Out')));
 }
 $('to-files').onclick = () => { visit('files'); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }; $('to-kit').onclick = () => { visit('files'); $('kit').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); };
 /* Novedades del estudio: la última a la vista, las anteriores plegadas */

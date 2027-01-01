@@ -112,7 +112,7 @@ const ES = {
   'Privacy': 'Privacidad', 'Terms': 'Condiciones', 'Privacy: Aeronym': 'Privacidad: Aeronym', 'Terms and payment: Aeronym': 'Condiciones y pagos: Aeronym', 'Answer this and pick a time for the call. We only use your details for that.': 'Respondé esto y elegí un horario para la llamada. Solo usamos tus datos para eso.',
   'Brief review': 'Revisión del pedido', 'Your film': 'Tu film', 'Comment on the brief': 'Comentario sobre el pedido', 'Approve the brief': 'Aprobar el pedido', 'We start the storyboard with this.': 'Con esto empezamos el storyboard.', 'We start animating with these shots.': 'Empezamos a animar con estos planos.', 'We close this version and prepare your final files.': 'Cerramos esta versión y preparamos tus archivos finales.',
   'Not yet': 'Todavía no', 'Yes, approve': 'Sí, aprobar', 'You left comments that we have not worked on yet. If you approve now, this version stays as it is.': 'Dejaste comentarios que todavía no trabajamos. Si aprobás ahora, esta versión queda como está.', 'Approved. To change something, write to us.': 'Aprobado. Si querés cambiar algo, escribinos.',
-  'Version {0}': 'Versión {0}', 'Done in version {0}': 'Hecho en la versión {0}', 'No comments.': 'Sin comentarios.', 'No comments yet.': 'Todavía no hay comentarios.', 'No notes yet. Play the film and stop where something should change.': 'Todavía no hay notas. Dale play y frená donde algo tenga que cambiar.',
+  'Version {0}': 'Versión {0}', 'Done in version {0}': 'Hecho en la versión {0}', 'Done': 'Hecho', 'No comments.': 'Sin comentarios.', 'No comments yet.': 'Todavía no hay comentarios.', 'No notes yet. Play the film and stop where something should change.': 'Todavía no hay notas. Dale play y frená donde algo tenga que cambiar.',
   /* Los 16 planos. Lo que se lee en el film queda en inglés */
   'You built it, measured': '"You built it.", medido', 'The logo': 'El logo',
   'Typed on white. The last word spins: an app, a tool, a shop, "it".': 'Tipeado sobre blanco. La última palabra gira: "an app", "a tool", "a shop", "it".', 'Keys, and a ratchet on every spin.': 'Teclas, y un trinquete en cada giro.',
@@ -136,6 +136,7 @@ const RULES = [
   [/^from \$([\d,]+)$/, m => 'desde US$\u00a0' + m[1].replace(/,/g, '.')], [/^Watch the (.+) film$/, m => 'Ver el film de ' + m[1]], [/^Show where the (.+) ad sits in the film$/, m => 'Mostrar de qué parte del film sale el anuncio ' + m[1]],
   [/^Days (\d+) to (\d+)$/, m => `Días ${m[1]} a ${m[2]}`], [/^Day (\d+)$/, m => 'Día ' + m[1]]];
 
+Object.assign(ES, window.WORDS);   // textos de una sola página (team/words.js)
 const KEY = 'aeronym-lang', root = document.documentElement, saved = () => { try { return localStorage.getItem(KEY); } catch {} }; let now = 'en';
 const es = s => { if (Object.hasOwn(ES, s)) return ES[s]; for (const [r, f] of RULES) { const m = s.match(r); if (m) return f(m); } };
 window.tr = (s, ...a) => { const t = now === 'es' ? es(s) ?? s : s; return a.length ? t.replace(/\{(\d)\}/g, (_, i) => a[i]) : t; };

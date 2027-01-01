@@ -127,6 +127,9 @@ grid(); addEventListener('resize', grid); document.fonts.ready.then(grid); show(
 const acts = document.querySelector('.acts'), room = () => acts.style.setProperty('--go', acts.lastElementChild.offsetWidth + 6 + 12 + 'px'); room(); addEventListener('resize', room); document.fonts.ready.then(room);
 addEventListener('lang', () => { stage = -1; grid(); show(); size(); room(); });
 if (still) { T = aim = 3.98; paint(); } else { const io = new IntersectionObserver(X => { const x = X.at(-1); if (!x.isIntersecting || root.classList.contains('warming')) return; io.disconnect(); let t0 = 0; requestAnimationFrame(function f(n) { if (touched) return; t0 ||= n; const k = Math.min(1, (n - t0) / 3400); T = aim = 3.98 * (k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2); paint(); if (k < 1) requestAnimationFrame(f); }); }, { threshold: .6 }); io.observe(board); }
+/* Un link directo a una sección (…/#services) va derecho a ella: la preparación de abajo encoge la página un momento y cancelaba ese salto. Al recargar o volver atrás, el navegador ya recuerda el lugar */
+const aimed = !flat && performance.getEntriesByType('navigation')[0]?.type === 'navigate' && location.hash.length > 1 && document.getElementById(location.hash.slice(1)), land = () => aimed?.matches?.('section, footer') && aimed.scrollIntoView({ behavior: 'instant' });
+if (aimed) { land(); document.fonts.ready.then(land); addEventListener('load', land, { once: true }); }
 /* Detrás del loader se muestra un instante cada sección, así la placa de video ya tiene todo preparado y la primera bajada no se traba */
 (async () => {
   const page = $('page'), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), load = document.querySelector('.loader'), t0 = performance.now(); if (flat || !load || scrollY > 0) return window.warmDone?.();
@@ -138,7 +141,9 @@ if (still) { T = aim = 3.98; paint(); } else { const io = new IntersectionObserv
 })();
 
 /* Reproductor con sonido */
-const player = $('player'), pv = $('pv'); const open = (src, poster) => { pv.src = src; pv.poster = poster; player.showModal(); pv.play().catch(() => {}); };
+const player = $('player'), pv = $('pv'); const open = (src, poster) => { pv.src = src; pv.poster = poster; player.showModal(); quiet(true); pv.play().catch(() => {}); };
 all('[data-film]').forEach(b => b.onclick = () => open(`films/${b.dataset.film}.mp4`, `films/${b.dataset.film}.webp`));
-$('px').onclick = () => player.close(); player.addEventListener('click', e => { if (e.target === player) player.close(); }); player.addEventListener('close', () => { pv.pause(); pv.removeAttribute('src'); pv.load(); });
+/* Con el film abierto, la página de atrás se queda quieta */
+const rest = e => { if (e.target !== pv || e.type === 'wheel') e.preventDefault(); }, quiet = on => ['wheel', 'touchmove'].forEach(t => window[on ? 'addEventListener' : 'removeEventListener'](t, rest, { passive: false })); player.addEventListener('keydown', e => { if (/^(Page|Home|End|Arrow(Up|Down))/.test(e.key) && e.target !== pv) e.preventDefault(); });
+$('px').onclick = () => player.close(); player.addEventListener('click', e => { if (e.target === player) player.close(); }); player.addEventListener('close', () => { quiet(false); pv.pause(); pv.removeAttribute('src'); pv.load(); });
 })();

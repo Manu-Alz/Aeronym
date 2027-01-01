@@ -4,7 +4,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-
 a{color:inherit;text-decoration:none}button,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .acts{display:flex;align-items:center;gap:6px}.lang{flex:none;height:40px;min-width:44px;padding:0 12px;border:0;border-radius:10px;background:none;font-size:14px;color:var(--mute);transition:color .2s}.lang:hover{color:var(--ink)}.lang[hidden]{display:none}
-.logo svg{display:block;width:132px;fill:currentColor}
+.logo{justify-self:start;align-self:center;width:max-content;padding:12px 0;margin:-12px 0}.logo svg{display:block;width:132px;fill:currentColor}
 .js .logo svg{opacity:0}.js.logo-in .logo svg{opacity:1}
 .loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;color:var(--ink)}
 .loader-bg{position:absolute;inset:0;background:var(--load,var(--bg))}

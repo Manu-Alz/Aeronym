@@ -90,7 +90,7 @@ const ES = {
   'Post the film on X and LinkedIn in the morning. Stay for the first two hours and answer every comment.': 'Publicá el film en X y LinkedIn a la mañana. Quedate las primeras dos horas y respondé cada comentario.',
   'Post it on Instagram, and thank the people who shared it.': 'Publicalo en Instagram y agradecé a quienes lo compartieron.',
   'Share one message from someone who tried it.': 'Compartí un mensaje de alguien que lo probó.',
-  'Project steps': 'Pasos del proyecto', 'Approved': 'Aprobado', 'Your turn': 'Te toca', 'In progress': 'En curso', 'We are on it': 'Trabajando', 'Ready': 'Listos', 'Out': 'Publicado', 'Launched': 'Lanzado', '{0} to {1}': '{0} al {1}', 'Full screen': 'Pantalla completa',
+  'Loading': 'Cargando', 'Project steps': 'Pasos del proyecto', 'Approved': 'Aprobado', 'Your turn': 'Te toca', 'In progress': 'En curso', 'We are on it': 'Trabajando', 'Ready': 'Listos', 'Out': 'Publicado', 'Launched': 'Lanzado', '{0} to {1}': '{0} al {1}', 'Full screen': 'Pantalla completa',
   'Your brief is not here yet.': 'Tu pedido todavía no está acá.', 'We are writing it now.': 'Lo estamos escribiendo.', 'The storyboard is not open yet.': 'El storyboard todavía no está abierto.', 'Approve the brief and we start drawing it.': 'Aprobá el pedido y empezamos a dibujarlo.', 'We are drawing it now.': 'Lo estamos dibujando.', 'Approve the storyboard and we start animating it.': 'Aprobá el storyboard y empezamos a animarlo.', 'Your files are not here yet.': 'Tus archivos todavía no están.', 'They open when you approve the film.': 'Se abren cuando aprobás el film.',
   'Your film in progress': 'Tu film en curso', 'The shots you approved': 'Los planos que aprobaste', 'What happens now': 'Qué pasa ahora', 'We animate your {0} shots, with sound.': 'Animamos tus {0} planos, con sonido.', 'The film opens on this page as soon as it is ready.': 'El film se abre en esta página apenas esté listo.', 'You watch it, leave a note at any second, and approve it.': 'Lo mirás, dejás una nota en el segundo que quieras y lo aprobás.', 'A real one takes a few days. Here you can open it now.': 'Uno real tarda unos días. Acá ya podés abrirlo.', 'See it now': 'Verlo ahora',
   'Go to the brief': 'Ir al pedido', 'Go to the storyboard': 'Ir al storyboard', 'Go to your files': 'Ir a tus archivos', 'Start over': 'Reiniciar', 'Skip ahead: see the film': 'Adelantar: ver el film',
@@ -139,6 +139,8 @@ const KEY = 'aeronym-lang', root = document.documentElement, saved = () => { try
 const es = s => { if (Object.hasOwn(ES, s)) return ES[s]; for (const [r, f] of RULES) { const m = s.match(r); if (m) return f(m); } };
 window.tr = (s, ...a) => { const t = now === 'es' ? es(s) ?? s : s; return a.length ? t.replace(/\{(\d)\}/g, (_, i) => a[i]) : t; };
 window.lang = () => now;
+/* Un tramo de fechas, sin repetir el mes: Jan 8 to 14, 8 al 14 ene */
+window.range = (a, b, day) => a === b ? day(a) : a.slice(0, 7) !== b.slice(0, 7) ? tr('{0} to {1}', day(a), day(b)) : now === 'es' ? tr('{0} to {1}', +a.slice(8, 10), day(b)) : tr('{0} to {1}', day(a), +b.slice(8, 10));
 
 /* Lo escrito en la página: se anota una vez en inglés y se cambia en su lugar */
 const fixed = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

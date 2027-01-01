@@ -8,6 +8,7 @@ const cl = v => Math.max(0, Math.min(1, v)), ASK = () => tr('What are you launch
 /* ---------- El pedido: lo que se escribe o elige en el hero ya queda cargado abajo ---------- */
 const need = new Set(); let when = '', month, brief = null;
 const line = () => q2.value.trim().replace(/\s+/g, ' '), title = () => { const t = line() || ASK(); if (h2.textContent !== t) { h2.textContent = t; h2.style.setProperty('--fit', t.length > 60 ? .66 : t.length > 36 ? .82 : 1); measure(); } };
+const clean = () => { for (const i of ['q2', 'n', 'm']) $(i).removeAttribute('aria-invalid'); tell(); };
 const tell = (t = '', err = false) => { say.textContent = t; say.className = err ? 'err' : ''; measure(); };
 const typed = from => { const to = from === q ? q2 : q; to.value = from.value; pulse = Math.min(1, pulse + .22); q2.removeAttribute('aria-invalid'); tell(); title(); };
 q.addEventListener('input', () => { if (/\n/.test(q.value)) q.value = q.value.replace(/\n/g, ' '); typed(q); }); q2.addEventListener('input', () => typed(q2));
@@ -20,7 +21,7 @@ all('[data-need]').forEach(b => b.onclick = () => { const k = b.dataset.need, on
 const touch = matchMedia('(pointer: coarse)').matches; let want = false, a = 0, from = null, fly = false, O = [0, 0, 1, 1];
 const show = el => {
   if (dlg.open) return; from = el; const b = el.getBoundingClientRect(); O = [b.left, b.top, b.width, b.height]; fly = el === $('f') && !!line();
-  dlg.showModal(); dlg.scrollTop = 0; if (!$('pick').hidden) fail ? go(0, true) : fresh(); Z = [0, 0, 1, 1]; measure(); want = true; pulse = 1;
+  dlg.showModal(); dlg.scrollTop = 0; if (!sending) clean(); if (!$('pick').hidden) fail ? go(0, true) : fresh(); Z = [0, 0, 1, 1]; measure(); want = true; pulse = 1;
   if (flat) { a = 1; dlg.classList.add('on'); } else { root.classList.add('held', 'asking'); shell(); }
   ($('steps').hidden || line() || matchMedia('(pointer:coarse)').matches ? h2 : q2).focus({ preventScroll: true });
 };
@@ -82,7 +83,7 @@ $('b').addEventListener('submit', async e => {
 });
 $('edit').onclick = () => { view('steps'); tell(); q2.focus({ preventScroll: true }); };
 const lead = () => { $('lead').firstChild.data = tr('Answer this and pick a time for the call. We only use your details for that.') + ' '; }; lead();
-addEventListener('lang', () => { lead(); q.placeholder = ASK(); tell(); title(); brief?.(); paint(); });
+addEventListener('lang', () => { lead(); q.placeholder = ASK(); if (!sending) clean(); title(); brief?.(); paint(); });
 
 const EX = ['A payroll app for restaurants', 'An AI notetaker for doctors', 'A bank account for freelancers', 'Series A news, out in three weeks'];
 if (!still) { let e = 0, n = 0, d = 1; setTimeout(function tick() { if (dlg.open) { n = 0; d = 1; q.placeholder = ASK(); } else if (document.activeElement !== q && !q.value) { const s = tr(EX[e]); n += d; q.placeholder = n > 0 ? s.slice(0, n) : ASK(); if (d > 0 && n >= s.length) { d = -2; return setTimeout(tick, 2200); } if (n <= 0) { d = 1; n = 0; e = (e + 1) % EX.length; return setTimeout(tick, 500); } } else q.placeholder = ASK(); setTimeout(tick, d > 0 ? 46 : 18); }, 5200); }

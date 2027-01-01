@@ -4,7 +4,7 @@ window.Loader = async ({ ready = Promise.resolve(), onReveal = () => {}, min = 1
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, wait = ms => new Promise(r => setTimeout(r, ms)), root = document.documentElement;
   /* Al volver de la sala no se repite la carga: la página ya se vio */
   if (window.DOOR) { await Promise.race([document.fonts.ready, wait(1200)]); onReveal(); root.classList.add('ready', 'logo-in'); return; }
-  const el = document.createElement('div'); el.className = 'loader'; el.setAttribute('role', 'status'); el.setAttribute('aria-label', 'Loading');
+  const el = document.createElement('div'); el.className = 'loader'; el.setAttribute('role', 'status'); el.setAttribute('aria-label', window.tr ? tr('Loading') : 'Loading');
   el.innerHTML = `<div class="loader-bg"></div><div class="loader-in"><svg class="loader-logo" viewBox="0 0 2000 272" aria-hidden="true"><path class="ghost" d="${LOGO.mark}"/><svg x="0" y="0" width="240" height="272" viewBox="0 0 240 272" overflow="hidden"><path class="arm" d="M111 0H238V135H173L92 270H0V184Z"/></svg><path class="blk" d="M236 132H360V270H236Z"/><svg x="405" y="0" width="1595" height="272" viewBox="405 0 1595 272" overflow="hidden">${LOGO.letters.map(d => `<path class="ltr" fill-rule="evenodd" d="${d}"/>`).join('')}</svg></svg></div><i class="loader-bar"></i>`;
   document.body.append(el);
   const $ = s => el.querySelector(s), logo = $('.loader-logo'), bar = $('.loader-bar'), io = 'cubic-bezier(.65,0,.2,1)', out = 'cubic-bezier(.16,1,.3,1)', go = (n, k, d, e = out, delay = 0) => n.animate(k, { duration: d, easing: e, delay, fill: 'both' });

@@ -100,7 +100,7 @@ function status() {
 
 /* Barra de pasos: dice cómo va el proyecto y también lleva a cada parte. La revisión del film es parte del paso Film */
 const STEPS = [...ORDER, 'files', 'live'], plan = k => d.plan.find(p => p.k === k), CHECK = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="m5 9.4 2.7 2.7L13 6.6"/></svg>';
-const dates = s => { const a = plan(s), z = (s === 'film' && plan('review')) || a; return !a ? '' : a.from === z.to ? day(a.from) : tr('{0} to {1}', day(a.from), day(z.to)); };
+const dates = s => { const a = plan(s), z = (s === 'film' && plan('review')) || a; return a ? range(a.from, z.to, day) : ''; };
 const stand = (s, now) => s === 'live' ? d.live ? ['done', 'Out'] : ['', ''] : s === 'files' ? !d.ok.film ? ['', ''] : d.unpaid ? ['work', 'After payment'] : d.files.length ? ['done', 'Ready'] : ['work', 'We are on it'] : d.ok[s] ? ['done', 'Approved'] : d[s] ? pending(s) ? ['work', 'We are on it'] : ['yours', 'Your turn'] : s === 'film' && d.skip ? ['yours', 'See it now'] : now === s ? ['work', 'In progress'] : ['', ''];
 /* Paso cerrado: un cartel explica por qué y lleva a donde se abre, al pasar el mouse, con el foco o al tocar */
 const OURS = ['The version you approved', 'La versión que aprobaste'];   // el detalle que pone el servidor: se lee en el idioma elegido

@@ -4,15 +4,15 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-80 -125 520 520'%3E%3Crect x='-80' y='-125' width='520' height='520' rx='110'/%3E%3Cpath fill='%23f4f5f7' d='M111 0H238V132H360V270H236V135H173L92 270H0V184Z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://rzbsjlrdkwoqneimnqxp.supabase.co" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=swap">
-<link rel="stylesheet" href="../shared/base.css?v=74e20212"><link rel="stylesheet" href="../room/room.css?v=c9653203"><link rel="stylesheet" href="client.css?v=c91a8003">
+<link rel="stylesheet" href="../shared/base.css?v=74e20212"><link rel="stylesheet" href="../room/room.css?v=997f78f4"><link rel="stylesheet" href="client.css?v=a4d54e2c">
 </head><body>
 <header class="bar"><a class="logo" href="../" aria-label="Aeronym, back to the site"><svg data-lockup></svg></a><div class="acts"><button class="out" type="button" id="out" hidden>Sign out</button><button class="lang" type="button" hidden></button></div></header>
 <main id="wait"><div class="msg" role="status"><h1 id="wt">Opening your room</h1><p id="wp"></p><button class="skip" type="button" id="again" hidden>Try again</button></div></main>
-<main id="door" hidden><div class="enter"><h1>Your launch room</h1><p>Use the project name and password we sent you.</p>
+<main id="door" hidden><div class="enter slate"><i class="bg" aria-hidden="true"></i><h1>Your launch room</h1><p>Use the project name and password we sent you.</p>
   <form id="in" novalidate><label for="user">Project</label><div><input id="user" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60"></div>
     <label for="pass">Password</label><div class="eye"><input id="pass" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="100"><button type="button" id="see" aria-pressed="false">Show</button></div>
     <button class="skip" id="enter">Open the room</button><p class="err" id="err" role="alert"></p></form></div></main>
-<main id="hello" hidden><div class="hello"><h1 id="hi"></h1><p id="hi-t"></p><button class="skip" type="button" id="hi-go">Enter</button></div></main>
+<main id="hello" hidden><div class="hello slate"><i class="bg" aria-hidden="true"></i><div class="top"><div class="who"><div class="tile" hidden><img alt=""></div><div><b data-as="client"></b><p data-as="title"></p></div></div><p class="day"><span data-as="day-t"></span><b data-as="day-d"></b></p></div><h1 id="hi"></h1><p id="hi-t"></p><button class="skip" type="button" id="hi-go">Enter</button></div></main>
 <main id="room" hidden>
   <div class="head"><div class="who"><div class="tile" hidden><img alt=""></div><div><h1 id="client"></h1><p id="title"></p></div></div><p class="day" id="day"><span id="day-t"></span><b id="day-d"></b></p></div>
   <nav class="nav" id="nav" aria-label="Project steps"><ol class="steps" id="tabs"></ol><div class="tip" id="tip" role="status" hidden><p><b id="tip-t"></b><span id="tip-p"></span></p><button type="button" id="tip-go">Show me where to approve</button></div></nav>
@@ -56,5 +56,5 @@
   <p class="oops" id="oops" role="alert"></p>
 </main>
 <dialog class="show" id="show" aria-labelledby="pt"><div id="screen"><video id="pv" playsinline preload="auto" aria-label="Your film"></video><div class="bill"><div class="tile" hidden><img alt=""></div><h2 id="pt"></h2><p id="pp-t"></p><div><button class="skip" type="button" id="pgo"></button><button class="back" type="button" id="pno"></button></div></div><button class="quit" type="button" id="quit">Close</button></div></dialog>
-<script src="../shared/lang.js?v=282bc5fb"></script><script src="../shared/logo.js?v=2ba942de"></script><script src="../room/ring.js?v=75050ce7"></script><script src="../room/room.js?v=3099a0ec"></script>
+<script src="../shared/lang.js?v=282bc5fb"></script><script src="../shared/logo.js?v=2ba942de"></script><script src="hall.js?v=edcfba35"></script><script src="../room/room.js?v=51bb8374"></script>
 </body></html>
